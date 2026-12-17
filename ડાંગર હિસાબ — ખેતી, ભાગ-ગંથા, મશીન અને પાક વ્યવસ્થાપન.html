@@ -1,0 +1,2810 @@
+index-1.html<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B5E20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ડાંગર હિસાબ" />
+  <title>ડાંગર હિસાબ — ખેતી, ભાગ-ગંથા, મશીન અને પાક વ્યવસ્થાપન</title>
+  <style>
+    :root {
+      --bg: #F7F5EE;
+      --card: #FFFFFF;
+      --tinted: #F0F4EC;
+      --border: #DCE3D5;
+      --primary: #1B5E20;
+      --primary-dark: #0D3D12;
+      --primary-soft: #E6F2E7;
+      --income: #2E7D32;
+      --income-bg: #E8F5E9;
+      --expense: #BF360C;
+      --amber: #E65100;
+      --expense-bg: #FBE9E7;
+      --warn-bg: #FFF8E1;
+      --warn: #B26A00;
+      --info-bg: #E3F2FD;
+      --info: #1565C0;
+      --ink: #172216;
+      --ink-2: #475746;
+      --muted: #6B7B69;
+      --radius: 16px;
+      --shadow: 0 2px 8px rgba(23, 34, 22, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans Gujarati", "Shruti", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(155deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(27, 94, 32, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hero-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      opacity: 0.92;
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .autosave-pill.saved {
+      background: rgba(165, 214, 167, 0.28);
+      border-color: rgba(200, 230, 201, 0.6);
+    }
+
+    .vigha-pill {
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .crop-day-bar {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    /* Filter Pills */
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .pill.add-pill {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 2px 10px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Quick Entry Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .quick-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quick-btn {
+      min-height: 68px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 12px;
+      text-align: center;
+      font-family: inherit;
+      line-height: 1.2;
+    }
+    .quick-btn:active { transform: scale(0.97); }
+    .quick-btn .em { font-size: 21px; line-height: 1.1; }
+    .quick-btn.income-btn {
+      background: var(--income-bg);
+      border-color: rgba(46, 125, 50, 0.45);
+      color: var(--income);
+    }
+    .quick-btn.machine-btn {
+      background: var(--info-bg);
+      border-color: rgba(21, 101, 192, 0.32);
+      color: var(--info);
+    }
+
+    /* 2x2 KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-soft {
+      background: var(--tinted);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .calc-preview {
+      background: #E8F5E9;
+      border: 1.5px solid rgba(27, 94, 32, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 6px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-card {
+      background: var(--warn-bg);
+      border: 1.5px solid rgba(178, 106, 0, 0.45);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .draft-banner {
+      background: var(--info-bg);
+      border: 1.5px solid rgba(21, 101, 192, 0.35);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--info);
+      font-weight: 700;
+    }
+
+    /* Category Breakdown */
+    .cat-row { margin-bottom: 10px; }
+    .cat-row:last-child { margin-bottom: 0; }
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 6px;
+      background: var(--tinted);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--amber);
+      border-radius: 6px;
+      transition: width 0.25s ease;
+    }
+
+    /* Transaction Item */
+    .tx-item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+    .tx-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .tx-body { flex: 1; min-width: 0; }
+    .tx-title { font-weight: 800; font-size: 14.5px; }
+    .tx-meta { font-size: 12px; color: var(--ink-2); }
+    .tx-calc {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .tx-note { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+    .tx-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .tx-amt { font-weight: 900; font-size: 15.5px; white-space: nowrap; }
+    .tx-actions { display: flex; gap: 2px; }
+    .icon-btn {
+      min-width: 34px;
+      min-height: 34px;
+      border: 1px solid var(--border);
+      background: var(--tinted);
+      color: var(--ink);
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn.del { color: var(--expense); background: var(--expense-bg); border-color: rgba(191,54,12,0.25); }
+
+    /* Buttons & Inputs */
+    .btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-income { background: var(--income); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: #fff; border-color: rgba(191, 54, 12, 0.5); color: var(--expense); }
+    .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 12.5px; width: auto; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+    .input, select, textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 15px;
+      font-family: inherit;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .input-amount {
+      font-size: 22px;
+      font-weight: 900;
+      background: var(--tinted);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+    .seg-row.three { grid-template-columns: repeat(3, 1fr); }
+    .seg-row.four { grid-template-columns: repeat(4, 1fr); }
+    .seg-btn {
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .seg-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .seg-btn.active-exp {
+      background: var(--expense-bg);
+      border-color: var(--expense);
+      color: var(--expense);
+    }
+    .seg-btn.active-inc {
+      background: var(--income-bg);
+      border-color: var(--income);
+      color: var(--income);
+    }
+
+    /* Settlement table */
+    .settle-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+      gap: 8px;
+    }
+    .settle-line:last-child { border-bottom: none; }
+    .settle-result {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1.5px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 10px rgba(23,34,22,0.06);
+    }
+    .nav-btn {
+      min-height: 60px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+    }
+    .nav-btn .n-ico { font-size: 20px; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 18%;
+      background: var(--amber);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Modal Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 34, 22, 0.52);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sheet-title { font-size: 19px; font-weight: 900; margin: 0; }
+    .close-btn {
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--tinted);
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .notes-wrap { display: flex; gap: 8px; align-items: center; }
+    .mic-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 13px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: var(--expense-bg);
+      border-color: var(--expense);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Confirm Modal */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23,34,22,0.58);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .dialog-backdrop.open { display: flex; }
+    .dialog-box {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+
+    /* Stage Tags */
+    .stage-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .st-done { background: var(--income-bg); color: var(--income); }
+    .st-due { background: var(--warn-bg); color: var(--warn); }
+    .st-over { background: var(--expense-bg); color: var(--expense); }
+    .st-up { background: var(--tinted); color: var(--ink-2); }
+
+    .type-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tc-OWN { background: var(--primary-soft); color: var(--primary); }
+    .tc-BHAG { background: var(--warn-bg); color: var(--warn); }
+    .tc-GANTHA { background: var(--info-bg); color: var(--info); }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      z-index: 95;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    /* Photos */
+    .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .pcard {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+    .pcard img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: pointer; }
+    .pcap { padding: 8px; font-size: 12px; color: var(--ink-2); }
+    .pcard .icon-btn.del { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.92); }
+    .pview {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 16px;
+      gap: 10px;
+    }
+    .pview.open { display: flex; }
+    .pview img { max-width: 100%; max-height: 82vh; border-radius: 12px; }
+    .pview-cap { color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .empty-state .e-ico { font-size: 36px; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section id="tab-dashboard"></section>
+    <section id="tab-ledger" class="hidden"></section>
+    <section id="tab-stages" class="hidden"></section>
+    <section id="tab-photos" class="hidden"></section>
+    <section id="tab-plots" class="hidden"></section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="મુખ્ય મેનુ">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="n-ico">📊</span><span>ડેશબોર્ડ</span>
+    </button>
+    <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')">
+      <span class="n-ico">📒</span><span>હિસાબ</span>
+    </button>
+    <button class="nav-btn" data-tab="stages" onclick="switchTab('stages')">
+      <span class="n-ico">🌱</span><span>પાક તબક્કા</span>
+      <span id="stages-nav-badge" class="nav-badge hidden">0</span>
+    </button>
+    <button class="nav-btn" data-tab="photos" onclick="switchTab('photos')">
+      <span class="n-ico">📷</span><span>ફોટા</span>
+    </button>
+    <button class="nav-btn" data-tab="plots" onclick="switchTab('plots')">
+      <span class="n-ico">🚜</span><span>ખેતર/બેકઅપ</span>
+    </button>
+  </nav>
+
+  <!-- Quick Expense/Income Bottom Sheet -->
+  <div id="entry-sheet-backdrop" class="sheet-backdrop" onclick="if(event.target===this) closeEntrySheet()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="entry-sheet-title" class="sheet-title">⛽ ઝડપી એન્ટ્રી</h2>
+        <button class="close-btn" onclick="closeEntrySheet()" aria-label="બંધ કરો">✕</button>
+      </div>
+
+      <div class="seg-row">
+        <button type="button" id="seg-exp" class="seg-btn active-exp" onclick="setEntryType('EXPENSE')">ખર્ચ (₹)</button>
+        <button type="button" id="seg-inc" class="seg-btn" onclick="setEntryType('INCOME')">આવક / વેચાણ (₹)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>કેટેગરી</label>
+          <select id="entry-category" onchange="onCategoryChange();saveEntryDraft()"></select>
+        </div>
+        <div class="field">
+          <label>ખેતર / ભાગ-ગંથા</label>
+          <select id="entry-plot" onchange="onEntryPlotChange();saveEntryDraft()"></select>
+        </div>
+      </div>
+
+      <!-- Machine / Fertilizer / Item sub-type -->
+      <div id="subtype-wrap" class="field hidden">
+        <label id="subtype-label">પ્રકાર</label>
+        <select id="entry-subtype" onchange="saveEntryDraft()"></select>
+      </div>
+
+      <!-- Smart Calculation Mode -->
+      <div class="field">
+        <label>ગણતરીની રીત (ઓટો-કમ્પ્યુટર હિસાબ)</label>
+        <div class="seg-row four">
+          <button type="button" id="cm-DIRECT" class="seg-btn active" onclick="setCalcMode('DIRECT')">સીધી ₹</button>
+          <button type="button" id="cm-VIGHA" class="seg-btn" onclick="setCalcMode('VIGHA')">વીઘા × ભાવ</button>
+          <button type="button" id="cm-UNIT" class="seg-btn" onclick="setCalcMode('UNIT')">નંગ/મશીન × ભાવ</button>
+          <button type="button" id="cm-BAG" class="seg-btn" onclick="setCalcMode('BAG')">થેલી/મણ × ભાવ</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Calc Inputs -->
+      <div id="calc-inputs-wrap" class="card-soft hidden">
+        <div class="grid-3">
+          <div class="field" style="margin-bottom:0">
+            <label id="calc-qty-label">જથ્થો</label>
+            <input id="calc-qty" type="number" step="any" inputmode="decimal" class="input" placeholder="0" oninput="recalcEntryAmount();saveEntryDraft()" />
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label id="calc-unit-label">એકમ</label>
+            <select id="calc-unit" onchange="recalcEntryAmount();saveEntryDraft()">
+              <option value="નંગ">નંગ</option>
+              <option value="ગંઠા (નંગ)">ગંઠા (નંગ)</option>
+              <option value="વીઘા">વીઘા</option>
+              <option value="કલાક">કલાક</option>
+              <option value="ફેરા">ફેરા</option>
+              <option value="થેલી">થેલી</option>
+              <option value="મણ">મણ</option>
+              <option value="કિલો">કિલો</option>
+              <option value="લિટર">લિટર</option>
+              <option value="મજૂર">મજૂર</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label id="calc-rate-label">ભાવ (₹)</label>
+            <input id="calc-rate" type="number" step="any" inputmode="decimal" class="input" placeholder="0" oninput="recalcEntryAmount();saveEntryDraft()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="calc-preview-box" class="calc-preview hidden">
+        <span id="calc-preview-text">ગણતરી: 0 × ₹0</span>
+        <span id="calc-preview-total">₹0</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>કુલ રકમ (₹) *</label>
+          <input id="entry-amount" type="number" step="any" inputmode="decimal" class="input input-amount" placeholder="0" oninput="saveEntryDraft()" />
+        </div>
+        <div class="field">
+          <label>તારીખ</label>
+          <input id="entry-date" type="date" class="input" onchange="saveEntryDraft()" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="paid-by-label">પૈસા કોણે ચૂકવ્યા?</label>
+        <div class="seg-row">
+          <button type="button" id="paid-farmer" class="seg-btn active" onclick="setPaidBy('FARMER')">હું / ખેડૂત</button>
+          <button type="button" id="paid-partner" class="seg-btn" onclick="setPaidBy('PARTNER')">ભાગિયો / માલિક / સામેવાળા</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>નોંધ / વિગત (ગુજરાતીમાં બોલીને કે લખીને)</label>
+        <div class="notes-wrap">
+          <input id="entry-notes" type="text" class="input" placeholder="દા.ત. ડાંગર ૮૦ મણ / ગંઠા ૧૫૦ નંગ / કટર-બેરલ ૩ વીઘા..." oninput="saveEntryDraft()" />
+          <button type="button" id="mic-entry-btn" class="mic-btn" onclick="startGujaratiVoice('entry-notes', this)" title="ગુજરાતી વોઇસ નોંધ">🎙️</button>
+        </div>
+      </div>
+
+      <button type="button" id="save-entry-btn" class="btn btn-primary" onclick="saveEntry()">હિસાબમાં સાચવો ✓</button>
+    </div>
+  </div>
+
+  <!-- Plot Editor Bottom Sheet -->
+  <div id="plot-sheet-backdrop" class="sheet-backdrop" onclick="if(event.target===this) closePlotSheet()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="plot-sheet-title" class="sheet-title">નવું ખેતર / ભાગ-ગંથા ઉમેરો</h2>
+        <button class="close-btn" onclick="closePlotSheet()" aria-label="બંધ કરો">✕</button>
+      </div>
+
+      <div id="plot-presets" class="pills-row" style="padding-bottom:8px;">
+        <button type="button" class="pill" onclick="applyPlotPreset('પોતાની જમીન','OWN')">પોતાની જમીન</button>
+        <button type="button" class="pill" onclick="applyPlotPreset('ભાગ-૧','BHAG')">ભાગ-૧</button>
+        <button type="button" class="pill" onclick="applyPlotPreset('કટર/બેરલ મશીન (વીઘા)','GANTHA','VIGHA')">કટર/બેરલ (વીઘા)</button>
+        <button type="button" class="pill" onclick="applyPlotPreset('ગંઠા ચારો (નંગ)','GANTHA','UNIT')">ગંઠા ચારો (નંગ)</button>
+      </div>
+
+      <div class="field">
+        <label>ખેતર / પ્લોટ / ગંથાનું નામ *</label>
+        <input id="plot-name" type="text" class="input" placeholder="દા.ત. સીમનું ખેતર, ભાગ-૧, અથવા ગંથા-બેરલ" />
+      </div>
+
+      <div class="field">
+        <label>ખેતીનો પ્રકાર</label>
+        <div class="seg-row three">
+          <button type="button" id="ptype-OWN" class="seg-btn active" onclick="setPlotType('OWN')">પોતાની</button>
+          <button type="button" id="ptype-BHAG" class="seg-btn" onclick="setPlotType('BHAG')">ભાગ</button>
+          <button type="button" id="ptype-GANTHA" class="seg-btn" onclick="setPlotType('GANTHA')">ગંથા</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>જમીન (વીઘા)</label>
+          <input id="plot-vigha" type="number" step="any" inputmode="decimal" class="input" placeholder="દા.ત. 2.5" oninput="recalcPlotGantha()" />
+        </div>
+        <div class="field">
+          <label>રોપણી / શરૂઆત તારીખ</label>
+          <input id="plot-start-date" type="date" class="input" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>પાક / જાત (વૈકલ્પિક)</label>
+          <input id="plot-variety" type="text" class="input" placeholder="દા.ત. ગુર્જરી / ૧૧૨૧" />
+        </div>
+        <div class="field">
+          <label>સ્થિતિ</label>
+          <select id="plot-status">
+            <option value="ACTIVE">ચાલુ પાક</option>
+            <option value="DONE">પૂર્ણ થયું</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bhag Settings -->
+      <div id="plot-bhag-wrap" class="card-soft hidden">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--warn)">🤝 ભાગ (ભાગીદારી) ની વિગત</div>
+        <div class="field">
+          <label>ભાગિયા / માલિકનું નામ</label>
+          <input id="plot-partner" type="text" class="input" placeholder="દા.ત. રમેશભાઈ પટેલ" />
+        </div>
+        <div class="field">
+          <label>મારો (ખેડૂતનો) ભાગ (%)</label>
+          <div class="seg-row three" style="margin-bottom:6px">
+            <button type="button" class="seg-btn" onclick="setQuickShare(50)">અડધો (50%)</button>
+            <button type="button" class="seg-btn" onclick="setQuickShare(66.67)">ત્રીજો ભાગ (66.7%)</button>
+            <button type="button" class="seg-btn" onclick="setQuickShare(75)">ચોથો ભાગ (75%)</button>
+          </div>
+          <input id="plot-share" type="number" step="any" inputmode="decimal" class="input" value="50" placeholder="50" />
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ખર્ચની વહેંચણી</label>
+          <select id="plot-exp-split">
+            <option value="SAME">આવકના ભાગ મુજબ જ ખર્ચ વહેંચો</option>
+            <option value="HALF">ખર્ચ 50-50% સરખો વહેંચો</option>
+            <option value="FARMER">ખર્ચ મારો (ખેડૂતનો)</option>
+            <option value="PARTNER">ખર્ચ માલિક / ભાગિયાનો</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Gantha Settings -->
+      <div id="plot-gantha-wrap" class="card-soft hidden">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;color:var(--info)">⚙️ ગંઠા (નંગ) • કટર/બેરલ મશીન (વીઘા) વિગત</div>
+        <div class="field">
+          <label>ગંથા / પૈસાની ગણતરી શેના પર થાય છે?</label>
+          <div class="seg-row three">
+            <button type="button" id="gm-VIGHA" class="seg-btn active" onclick="setGanthaMode('VIGHA')">વીઘા (કટર/બેરલ)</button>
+            <button type="button" id="gm-UNIT" class="seg-btn" onclick="setGanthaMode('UNIT')">નંગ (ગંઠા ચારો)</button>
+            <button type="button" id="gm-FIXED" class="seg-btn" onclick="setGanthaMode('FIXED')">ફિક્સ ઉધડ</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label id="gm-qty-label">નંગ / બેરલ / વીઘા</label>
+            <input id="plot-gantha-units" type="number" step="any" inputmode="decimal" class="input" placeholder="દા.ત. 10" oninput="recalcPlotGantha()" />
+          </div>
+          <div class="field">
+            <label id="gm-rate-label">ભાવ (₹)</label>
+            <input id="plot-gantha-rate" type="number" step="any" inputmode="decimal" class="input" placeholder="દા.ત. 3500" oninput="recalcPlotGantha()" />
+          </div>
+        </div>
+        <div class="field">
+          <label>મશીન / બેરલ / બોરવેલ / કટરની વિગત</label>
+          <input id="plot-machine-note" type="text" class="input" placeholder="દા.ત. બેરલ મશીનથી ગંઠા પાડવા + દોરી + ડીઝલ" />
+        </div>
+        <div class="field">
+          <label>સામેવાળા / માલિકનું નામ (વૈકલ્પિક)</label>
+          <input id="plot-gantha-partner" type="text" class="input" placeholder="દા.ત. મહેશભાઈ" />
+        </div>
+        <div id="plot-gantha-calc" class="calc-preview" style="margin-bottom:0">
+          <span id="plot-gantha-calc-text">ગણતરી: —</span>
+          <span id="plot-gantha-calc-total">₹0</span>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <button type="button" class="btn btn-primary" onclick="savePlot()">ખેતર સાચવો ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Stage Bottom Sheet -->
+  <div id="stage-sheet-backdrop" class="sheet-backdrop" onclick="if(event.target===this) closeStageSheet()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title">નવો પાક તબક્કો ઉમેરો</h2>
+        <button class="close-btn" onclick="closeStageSheet()" aria-label="બંધ કરો">✕</button>
+      </div>
+      <div class="field">
+        <label>તબક્કાનું નામ *</label>
+        <input id="stage-title" type="text" class="input" placeholder="દા.ત. બીજી વાર યુરિયા ખાતર" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>રોપણી પછીના દિવસો</label>
+          <input id="stage-day" type="number" inputmode="numeric" class="input" placeholder="દા.ત. 45" />
+        </div>
+        <div class="field">
+          <label>ખેતર</label>
+          <select id="stage-plot"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>નોંધ / દવા-ખાતરની વિગત</label>
+        <textarea id="stage-note" placeholder="દા.ત. વીઘા દીઠ ૧ થેલી યુરિયા..."></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="saveCustomStage()">તબક્કો ઉમેરો ✓</button>
+    </div>
+  </div>
+
+  <!-- In-page Confirm Dialog (never uses window.confirm/alert) -->
+  <div id="confirm-backdrop" class="dialog-backdrop" onclick="if(event.target===this) resolveConfirm(false)">
+    <div class="dialog-box">
+      <h3 id="confirm-title" style="margin:0 0 8px;font-size:18px;font-weight:900">ખાતરી કરો</h3>
+      <p id="confirm-msg" style="margin:0 0 16px;font-size:14.5px;color:var(--ink-2)"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline" onclick="resolveConfirm(false)">રદ કરો</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger" onclick="resolveConfirm(true)">હા, કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen Photo Viewer -->
+  <div id="photo-viewer" class="pview" onclick="closePhotoViewer()">
+    <img id="photo-viewer-img" src="" alt="ખેતરનો ફોટો" />
+    <div id="photo-viewer-cap" class="pview-cap"></div>
+    <button type="button" class="btn btn-sm" style="background:#fff;color:var(--ink)" onclick="closePhotoViewer()">✕ બંધ કરો</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       CONSTANTS & CATALOGS
+       ===================================================================== */
+    const STORAGE_KEY = 'dangar_hisab_v2_data';
+    const DRAFT_KEY = 'dangar_hisab_v2_draft';
+    const PHOTO_DB_NAME = 'dangar_hisab_photos_db';
+    const PHOTO_STORE = 'photos';
+
+    const EXPENSE_CATS = [
+      { id: 'diesel', label: 'ડીઝલ / પેટ્રોલ', icon: '⛽', subtypes: ['બેરલ મશીન (ગંઠા) ડીઝલ', 'ટ્રેક્ટર ડીઝલ', 'બોરવેલ/મોટર ડીઝલ', 'કટર/થ્રેશર ડીઝલ', 'સ્પ્રે પંપ પેટ્રોલ', 'અન્ય'] },
+      { id: 'fert', label: 'ખાતર / દવા', icon: '🧪', subtypes: ['ડીએપી (DAP)', 'યુરિયા', 'પોટાશ (MOP)', 'ઝીંક સલ્ફેટ', 'એસએસપી (SSP)', 'કોમ્પ્લેક્સ (NPK)', 'કીટનાશક દવા', 'નીંદામણ નાશક દવા', 'ફૂગનાશક દવા', 'અન્ય'] },
+      { id: 'labor', label: 'મજૂરી', icon: '👷', subtypes: ['રોપણી મજૂરી', 'નીંદામણ મજૂરી', 'ખાતર/દવા છંટકાવ', 'કાપણી મજૂરી', 'ઝૂડણી / ભરાઈ મજૂરી', 'અન્ય મજૂરી'] },
+      { id: 'barrel', label: 'બેરલ મશીન (ગંઠા)', icon: '📦', subtypes: ['ગંઠા પાડવા — બેરલ મશીન (વીઘા દીઠ)', 'બાંધવાની દોરી / વાયર', 'બેરલ મશીન ડીઝલ / ઓઈલ', 'મશીન રિપેરિંગ / સામાન', 'ગંઠા ભરવા / ટ્રોલી મજૂરી', 'અન્ય બેરલ ખર્ચ'] },
+      { id: 'borewell', label: 'બોરવેલ / પાણી / મોટર', icon: '💧', subtypes: ['બોરવેલ પાણી ભાડું', 'વીજળી / મોટર બિલ', 'પાઈપલાઈન / ગટર નિકાલ', 'સબમર્સિબલ મોટર રિપેર', 'ડીઝલ એન્જિન પાણી', 'અન્ય પાણી ખર્ચ'] },
+      { id: 'tractor', label: 'ટ્રેક્ટર / રોટાવેટર', icon: '🚜', subtypes: ['ખેડાણ (હળ/દાતી)', 'રોટાવેટર', 'લેવલર / ક્યારા', 'પડલિંગ / ઘારો', 'ટ્રોલી / ફેરા', 'અન્ય ટ્રેક્ટર કામ'] },
+      { id: 'cutter', label: 'કટર / હાર્વેસ્ટર', icon: '🌾', subtypes: ['ડાંગર વાઢવાનું કટર (વીઘા દીઠ)', 'હાર્વેસ્ટર / કમ્બાઈન (વીઘા દીઠ)', 'થ્રેશર મશીન', 'રીપર મશીન', 'કટર બ્લેડ / રિપેર', 'અન્ય મશીન ભાડું'] },
+      { id: 'seed', label: 'બિયારણ / ધરુ', icon: '🌱', subtypes: ['ડાંગર બિયારણ', 'ધરુવાડિયું તૈયારી', 'ધરુ ઉખાડવું / બાંધવું', 'બીજ માવજત', 'અન્ય'] },
+      { id: 'gantha', label: 'ગંઠા / ચારો / અન્ય', icon: '🌿', subtypes: ['ગંઠા ખરીદી (નંગ દીઠ — ભેંસનો ચારો)', 'ગંઠા ભરવા / ગાડી ભાડું', 'બારદાન / કોથળા', 'ચા-પાણી / નાસ્તો', 'અન્ય ખર્ચ'] }
+    ];
+
+    const INCOME_CATS = [
+      { id: 'paddy_sale', label: 'ડાંગર વેચાણ (મણ)', icon: '🌾', subtypes: ['વેપારીને વેચાણ (મણ × ભાવ)', 'મંડળી / APMC વેચાણ (મણ × ભાવ)', 'સીધું વેચાણ (મણ × ભાવ)', 'અન્ય'] },
+      { id: 'machine_inc', label: 'મશીન કામ આવક', icon: '🚜', subtypes: ['બેરલ મશીન (ગંઠા) કામ આવક', 'કટર / હાર્વેસ્ટર આવક', 'ટ્રેક્ટર / રોટાવેટર આવક', 'બોરવેલ પાણી આવક', 'અન્ય'] },
+      { id: 'straw_sale', label: 'ગંઠા / પરાળ વેચાણ', icon: '🌿', subtypes: ['ગંઠા વેચાણ (નંગ દીઠ — ભેંસનો ચારો)', 'સૂકું પરાળ (ખેતરના વીઘા દીઠ)', 'લીલું ઘાસ', 'અન્ય'] },
+      { id: 'other_inc', label: 'અન્ય આવક', icon: '💰', subtypes: ['સરકારી સહાય / સબસિડી', 'ભાગિયા પાસેથી મળેલ', 'અન્ય આવક'] }
+    ];
+
+    const DEFAULT_STAGE_TEMPLATES = [
+      { dayOffset: 0, title: 'રોપણી અને પાયાનું ખાતર', note: 'રોપણી વખતે DAP / SSP અને ઝીંક સલ્ફેટ આપવું.' },
+      { dayOffset: 7, title: 'પાણી અને ખાલી જગ્યા ભરવી', note: 'ક્યારામાં હળવું પાણી રાખો, ખૂટતા રોપા ફરી રોપો.' },
+      { dayOffset: 15, title: 'નીંદામણ નિયંત્રણ અને પહેલું યુરિયા', note: 'જરૂર મુજબ નીંદામણ નાશક દવા અથવા મજૂરીથી સાફ કરો.' },
+      { dayOffset: 30, title: 'ફૂટ (કંટી) અવસ્થા — દવા/ખાતર', note: 'સ્પ્રે પંપથી કીટનાશક/ફૂગનાશક તપાસીને છંટકાવ.' },
+      { dayOffset: 45, title: 'બીજું યુરિયા / પોટાશ', note: 'ડાંગરના વિકાસ મુજબ યુરિયા અને પોટાશ આપો.' },
+      { dayOffset: 65, title: 'પોટલી / ગર્ભાવસ્થા અવસ્થા', note: 'પાણીની ખેંચ ન પડવા દો, ઇયળ-ચૂસિયા પર ધ્યાન રાખો.' },
+      { dayOffset: 85, title: 'દાણા ભરાવવાની અવસ્થા', note: 'દાણા દૂધિયા હોય ત્યારે પૂરતું પાણી અને સુરક્ષા.' },
+      { dayOffset: 105, title: 'પાણી બંધ કરવું (કાપણી પહેલાં)', note: 'કાપણીના ૧૦-૧૨ દિવસ પહેલાં ક્યારામાંથી પાણી કાઢી લો.' },
+      { dayOffset: 118, title: 'કાપણી અને કટર / હાર્વેસ્ટર', note: 'કટરથી વાઢવું (વીઘા દીઠ), ડાંગર મણમાં તોલવી અને બેરલ મશીનથી ગંઠા (વીઘા દીઠ) પાડી નંગ ઉપર વેચવા.' }
+    ];
+
+    /* =====================================================================
+       STATE & PERSISTENCE (Auto-save even on sudden phone switch-off)
+       ===================================================================== */
+    let state = {
+      settings: {
+        farmName: 'ડાંગર હિસાબ',
+        ownerName: '',
+        season: 'રવિ/ઉનાળુ 2026-27'
+      },
+      plots: [],
+      transactions: [],
+      stages: [],
+      ui: {
+        activeTab: 'dashboard',
+        selectedPlotId: 'ALL',
+        ledgerSearch: '',
+        ledgerType: 'ALL',
+        ledgerPaidBy: 'ALL',
+        lastSavedAt: ''
+      }
+    };
+
+    let currentPhotos = []; // loaded from IndexedDB
+    let photoDb = null;
+
+    // Sheet transient state
+    let editingTxId = null;
+    let entryType = 'EXPENSE';
+    let entryPaidBy = 'FARMER';
+    let entryCalcMode = 'DIRECT';
+    let editingPlotId = null;
+    let plotType = 'OWN';
+    let plotGanthaMode = 'VIGHA';
+    let confirmCallback = null;
+    let activeRecognition = null;
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+    }
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function defaultState() {
+      const t = '2026-12-20';
+      const p1 = uid('plot');
+      const p2 = uid('plot');
+      const p3 = uid('plot');
+      return {
+        settings: {
+          farmName: 'ડાંગર હિસાબ',
+          ownerName: '',
+          season: 'રવિ/ઉનાળુ 2026-27'
+        },
+        plots: [
+          { id: p1, name: 'પોતાની જમીન', type: 'OWN', vigha: 3, variety: 'ગુર્જરી', startDate: t, status: 'ACTIVE', partner: '', sharePct: 100, expSplit: 'FARMER', ganthaMode: 'FIXED', ganthaUnits: 0, ganthaRate: 0, machineNote: '' },
+          { id: p2, name: 'ભાગ-૧', type: 'BHAG', vigha: 4, variety: '૧૧૨૧', startDate: t, status: 'ACTIVE', partner: 'ભાગીદાર', sharePct: 50, expSplit: 'SAME', ganthaMode: 'FIXED', ganthaUnits: 0, ganthaRate: 0, machineNote: '' },
+          { id: p3, name: 'ગંથા (મશીન/વીઘા)', type: 'GANTHA', vigha: 2.5, variety: '', startDate: t, status: 'ACTIVE', partner: '', sharePct: 100, expSplit: 'FARMER', ganthaMode: 'VIGHA', ganthaUnits: 2.5, ganthaRate: 3500, machineNote: 'કટર/બેરલ મશીન (વીઘા ઉપર) • ગંઠા ચારો (નંગ ઉપર)' }
+        ],
+        transactions: [],
+        stages: DEFAULT_STAGE_TEMPLATES.map(s => ({
+          id: uid('st'),
+          plotId: p1,
+          dayOffset: s.dayOffset,
+          title: s.title,
+          note: s.note,
+          done: false,
+          doneDate: ''
+        })),
+        ui: {
+          activeTab: 'dashboard',
+          selectedPlotId: 'ALL',
+          ledgerSearch: '',
+          ledgerType: 'ALL',
+          ledgerPaidBy: 'ALL',
+          lastSavedAt: ''
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.plots)) {
+            state = Object.assign(defaultState(), parsed);
+            state.settings = Object.assign({ farmName: 'ડાંગર હિસાબ', ownerName: '', season: '', trialNotes: '' }, parsed.settings || {});
+            state.ui = Object.assign({ activeTab: 'dashboard', selectedPlotId: 'ALL', ledgerSearch: '', ledgerType: 'ALL', ledgerPaidBy: 'ALL', lastSavedAt: '' }, parsed.ui || {});
+            if (!Array.isArray(state.transactions)) state.transactions = [];
+            if (!Array.isArray(state.stages)) state.stages = [];
+            return;
+          }
+        }
+      } catch (e) { /* safe fallback */ }
+      state = defaultState();
+      saveState();
+    }
+
+    function saveState() {
+      const now = new Date();
+      state.ui.lastSavedAt = now.toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('સ્ટોરેજ ભરાઈ ગયું છે! કૃપા કરીને બેકઅપ ડાઉનલોડ કરો.');
+      }
+      updateAutoSaveIndicator();
+    }
+
+    function updateAutoSaveIndicator() {
+      const el = document.getElementById('autosave-indicator');
+      if (el) {
+        el.textContent = state.ui.lastSavedAt ? `ઓટો-સેવ ✓ ${state.ui.lastSavedAt}` : 'ઓટો-સેવ ચાલુ ✓';
+      }
+    }
+
+    /* Draft Auto-save (if phone turns off while typing an entry) */
+    function saveEntryDraft() {
+      const backdrop = document.getElementById('entry-sheet-backdrop');
+      if (!backdrop || !backdrop.classList.contains('open')) return;
+      if (editingTxId) return; // don't overwrite draft when editing existing record
+      try {
+        const draft = {
+          type: entryType,
+          category: document.getElementById('entry-category').value,
+          plotId: document.getElementById('entry-plot').value,
+          subtype: document.getElementById('entry-subtype').value,
+          calcMode: entryCalcMode,
+          qty: document.getElementById('calc-qty').value,
+          unit: document.getElementById('calc-unit').value,
+          rate: document.getElementById('calc-rate').value,
+          amount: document.getElementById('entry-amount').value,
+          date: document.getElementById('entry-date').value,
+          paidBy: entryPaidBy,
+          notes: document.getElementById('entry-notes').value,
+          savedAt: new Date().toISOString()
+        };
+        if (draft.amount || draft.qty || draft.rate || draft.notes) {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        }
+      } catch (e) {}
+    }
+
+    function getEntryDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearEntryDraft() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    }
+
+    // Flush save on sudden page hide / phone switch-off / backgrounding
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveEntryDraft();
+        saveState();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      saveEntryDraft();
+      saveState();
+    });
+    window.addEventListener('beforeunload', () => {
+      saveEntryDraft();
+      saveState();
+    });
+
+    /* =====================================================================
+       INDEXEDDB FOR PHOTOS (Safe storage, won't crash localStorage)
+       ===================================================================== */
+    function initPhotoDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(PHOTO_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+              db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            photoDb = e.target.result;
+            loadPhotosFromDB().then(resolve);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function loadPhotosFromDB() {
+      return new Promise((resolve) => {
+        if (!photoDb) { resolve([]); return; }
+        try {
+          const tx = photoDb.transaction(PHOTO_STORE, 'readonly');
+          const store = tx.objectStore(PHOTO_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            currentPhotos = (req.result || []).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (state.ui.activeTab === 'photos') renderPhotos();
+            resolve(currentPhotos);
+          };
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    function savePhotoToDB(photoObj) {
+      return new Promise((resolve) => {
+        currentPhotos.unshift(photoObj);
+        if (!photoDb) { resolve(true); return; }
+        try {
+          const tx = photoDb.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).put(photoObj);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    function deletePhotoFromDB(id) {
+      return new Promise((resolve) => {
+        currentPhotos = currentPhotos.filter(p => p.id !== id);
+        if (!photoDb) { resolve(true); return; }
+        try {
+          const tx = photoDb.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    /* =====================================================================
+       FORMATTING & HELPERS
+       ===================================================================== */
+    function fmtINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function fmtNum(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      if (!y || !m || !d) return iso;
+      return `${d}/${m}/${y}`;
+    }
+
+    function addDays(iso, days) {
+      if (!iso) return '';
+      const dt = new Date(iso + 'T00:00:00');
+      if (isNaN(dt.getTime())) return '';
+      dt.setDate(dt.getDate() + (Number(days) || 0));
+      const off = dt.getTimezoneOffset();
+      return new Date(dt.getTime() - off * 60000).toISOString().slice(0, 10);
+    }
+
+    function diffDays(fromIso, toIso) {
+      if (!fromIso || !toIso) return 0;
+      const a = new Date(fromIso + 'T00:00:00');
+      const b = new Date(toIso + 'T00:00:00');
+      return Math.round((b - a) / 86400000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function getCatObj(type, id) {
+      const list = type === 'INCOME' ? INCOME_CATS : EXPENSE_CATS;
+      return list.find(c => c.id === id) || list[list.length - 1];
+    }
+
+    function getPlot(id) {
+      return state.plots.find(p => p.id === id) || null;
+    }
+
+    function plotTypeLabel(t) {
+      if (t === 'BHAG') return 'ભાગ';
+      if (t === 'GANTHA') return 'ગંથા';
+      return 'પોતાની';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function openConfirm(title, msg, onConfirm, okText = 'હા, કરો') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('confirm-ok-btn').textContent = okText;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-backdrop').classList.add('open');
+    }
+
+    function resolveConfirm(yes) {
+      document.getElementById('confirm-backdrop').classList.remove('open');
+      const cb = confirmCallback;
+      confirmCallback = null;
+      if (yes && typeof cb === 'function') cb();
+    }
+
+    function copyTextSafe(text, successMsg = 'કોપી થઈ ગયું!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('કોપી ન થયું.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Gujarati Voice Input */
+    function startGujaratiVoice(inputId, btnEl) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('આ બ્રાઉઝરમાં વોઇસ ટાઇપિંગ ઉપલબ્ધ નથી.');
+        return;
+      }
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        activeRecognition = null;
+        if (btnEl) btnEl.classList.remove('listening');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'gu-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        activeRecognition = rec;
+        if (btnEl) btnEl.classList.add('listening');
+        showToast('ગુજરાતીમાં બોલો... 🎙️');
+        rec.onresult = (e) => {
+          const text = e.results[0][0].transcript;
+          const inp = document.getElementById(inputId);
+          if (inp) {
+            inp.value = inp.value ? (inp.value + ' ' + text) : text;
+            inp.dispatchEvent(new Event('input'));
+          }
+          showToast('નોંધ ઉમેરાઈ ✓');
+        };
+        rec.onerror = () => showToast('અવાજ સમજાયો નહીં, ફરી પ્રયાસ કરો.');
+        rec.onend = () => {
+          activeRecognition = null;
+          if (btnEl) btnEl.classList.remove('listening');
+        };
+        rec.start();
+      } catch (e) {
+        if (btnEl) btnEl.classList.remove('listening');
+        showToast('માઇક્રોફોન ચાલુ ન થઈ શક્યો.');
+      }
+    }
+
+    /* =====================================================================
+       NAVIGATION & RENDERING
+       ===================================================================== */
+    function switchTab(tab) {
+      state.ui.activeTab = tab;
+      document.querySelectorAll('.app-shell > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderCurrentTab();
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderCurrentTab() {
+      updateStagesBadge();
+      const tab = state.ui.activeTab;
+      if (tab === 'dashboard') renderDashboard();
+      else if (tab === 'ledger') renderLedger();
+      else if (tab === 'stages') renderStages();
+      else if (tab === 'photos') renderPhotos();
+      else if (tab === 'plots') renderPlots();
+    }
+
+    function selectPlotFilter(plotId) {
+      state.ui.selectedPlotId = plotId;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function filteredTransactions(useLedgerFilters = false) {
+      let list = state.transactions.slice();
+      if (state.ui.selectedPlotId !== 'ALL') {
+        list = list.filter(tx => tx.plotId === state.ui.selectedPlotId);
+      }
+      if (useLedgerFilters) {
+        if (state.ui.ledgerType !== 'ALL') list = list.filter(tx => tx.type === state.ui.ledgerType);
+        if (state.ui.ledgerPaidBy !== 'ALL') list = list.filter(tx => tx.paidBy === state.ui.ledgerPaidBy);
+        const q = (state.ui.ledgerSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(tx => {
+            const cat = getCatObj(tx.type, tx.category);
+            const plot = getPlot(tx.plotId);
+            const hay = `${cat.label} ${tx.subtype || ''} ${tx.notes || ''} ${plot ? plot.name : ''} ${tx.amount}`.toLowerCase();
+            return hay.includes(q);
+          });
+        }
+      }
+      return list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function renderPlotPills() {
+      const sel = state.ui.selectedPlotId;
+      let html = `<div class="pills-row">`;
+      html += `<button type="button" class="pill ${sel === 'ALL' ? 'active' : ''}" onclick="selectPlotFilter('ALL')">બધા ખેતર (${state.plots.length})</button>`;
+      state.plots.forEach(p => {
+        const icon = p.type === 'BHAG' ? '🤝' : p.type === 'GANTHA' ? '⚙️' : '🌾';
+        html += `<button type="button" class="pill ${sel === p.id ? 'active' : ''}" onclick="selectPlotFilter('${p.id}')">${icon} ${escapeHtml(p.name)}</button>`;
+      });
+      html += `<button type="button" class="pill add-pill" onclick="openPlotSheet(null)">+ નવું ખેતર</button>`;
+      html += `</div>`;
+      return html;
+    }
+
+    function computeStageStats() {
+      const today = todayISO();
+      let overdue = 0, due = 0;
+      const list = state.stages.filter(st => state.ui.selectedPlotId === 'ALL' || st.plotId === state.ui.selectedPlotId);
+      list.forEach(st => {
+        if (st.done) return;
+        const p = getPlot(st.plotId);
+        const dueDate = p && p.startDate ? addDays(p.startDate, st.dayOffset) : '';
+        if (!dueDate) return;
+        const diff = diffDays(today, dueDate);
+        if (diff < 0) overdue++;
+        else if (diff <= 3) due++;
+      });
+      return { overdue, due, total: overdue + due };
+    }
+
+    function updateStagesBadge() {
+      const stats = computeStageStats();
+      const badge = document.getElementById('stages-nav-badge');
+      if (!badge) return;
+      if (stats.total > 0) {
+        badge.textContent = stats.total;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /* =====================================================================
+       TAB 1: DASHBOARD
+       ===================================================================== */
+    function renderDashboard() {
+      const container = document.getElementById('tab-dashboard');
+      const selPlot = state.ui.selectedPlotId === 'ALL' ? null : getPlot(state.ui.selectedPlotId);
+      const txs = filteredTransactions(false);
+
+      let totalInc = 0, totalExp = 0;
+      const catTotals = {};
+      txs.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'INCOME') totalInc += amt;
+        else {
+          totalExp += amt;
+          catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
+        }
+      });
+      const profit = totalInc - totalExp;
+      const totalVigha = selPlot
+        ? (Number(selPlot.vigha) || 0)
+        : state.plots.reduce((sum, p) => sum + (Number(p.vigha) || 0), 0);
+      const expPerVigha = totalVigha > 0 ? totalExp / totalVigha : 0;
+      const profPerVigha = totalVigha > 0 ? profit / totalVigha : 0;
+
+      const stageStats = computeStageStats();
+      const draft = getEntryDraft();
+
+      // Crop Day calculation
+      let cropDayText = 'રોપણી તારીખ સેટ કરો';
+      if (selPlot && selPlot.startDate) {
+        const d = diffDays(selPlot.startDate, todayISO());
+        cropDayText = d >= 0 ? `રોપણીનો ${d + 1}મો દિવસ` : `રોપણીમાં ${Math.abs(d)} દિવસ બાકી`;
+      } else if (!selPlot && state.plots.length > 0) {
+        const activeStart = state.plots.find(p => p.startDate);
+        if (activeStart) {
+          const d = diffDays(activeStart.startDate, todayISO());
+          cropDayText = `${activeStart.name}: ${d >= 0 ? (d + 1) + 'મો દિવસ' : Math.abs(d) + ' દિવસ બાકી'}`;
+        }
+      }
+
+      const heroTitle = escapeHtml(state.settings.farmName || 'ડાંગર હિસાબ');
+      const ownerPart = state.settings.ownerName ? ` • ${escapeHtml(state.settings.ownerName)}` : '';
+
+      let html = `
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1 class="hero-title">🌾 ${heroTitle}</h1>
+              <div class="hero-sub">
+                <span>${fmtDate(todayISO())}${ownerPart}</span>
+                <span id="autosave-indicator" class="autosave-pill saved">${state.ui.lastSavedAt ? 'ઓટો-સેવ ✓ ' + state.ui.lastSavedAt : 'ઓટો-સેવ ચાલુ ✓'}</span>
+              </div>
+            </div>
+            <div class="vigha-pill">${fmtNum(totalVigha)} વીઘા</div>
+          </div>
+          <div class="crop-day-bar">
+            <span>🌱 ${escapeHtml(cropDayText)}</span>
+            <span>${escapeHtml(state.settings.season || '')}</span>
+          </div>
+        </div>
+      `;
+
+      // Draft recovery banner if phone switched off during an entry
+      if (draft) {
+        html += `
+          <div class="draft-banner">
+            <span>💾 અધૂરી એન્ટ્રી સાચવાયેલી છે (${draft.amount ? fmtINR(draft.amount) : 'લખવાનું બાકી'})</span>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button type="button" class="btn btn-info btn-sm" onclick="restoreEntryDraft()">ખોલો</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearEntryDraft();renderDashboard()">કાઢો</button>
+            </div>
+          </div>
+        `;
+      }
+
+      html += renderPlotPills();
+
+      // Quick Entry Buttons
+      html += `
+        <div class="sec-head">
+          <h2 class="sec-title">ઝડપી એન્ટ્રી (એક ટૅપમાં)</h2>
+          <span class="sec-sub">બેરલ મશીન (ગંઠા) / કટર સહિત</span>
+        </div>
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'diesel'})"><span class="em">⛽</span>ડીઝલ</button>
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'fert'})"><span class="em">🧪</span>ખાતર/દવા</button>
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'labor'})"><span class="em">👷</span>મજૂરી</button>
+          <button type="button" class="quick-btn machine-btn" onclick="openEntrySheet({type:'EXPENSE',category:'barrel',calcMode:'VIGHA'})"><span class="em">📦</span>બેરલ મશીન (વીઘા)</button>
+          <button type="button" class="quick-btn machine-btn" onclick="openEntrySheet({type:'EXPENSE',category:'borewell',calcMode:'UNIT'})"><span class="em">💧</span>બોરવેલ/પાણી</button>
+          <button type="button" class="quick-btn machine-btn" onclick="openEntrySheet({type:'EXPENSE',category:'cutter',calcMode:'VIGHA'})"><span class="em">🌾</span>કટર વાઢવા (વીઘા)</button>
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'tractor',calcMode:'VIGHA'})"><span class="em">🚜</span>ટ્રેક્ટર/રોટાવેટર</button>
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'seed'})"><span class="em">🌱</span>બિયારણ/ધરુ</button>
+          <button type="button" class="quick-btn" onclick="openEntrySheet({type:'EXPENSE',category:'gantha',calcMode:'VIGHA'})"><span class="em">📦</span>ગંથા/અન્ય</button>
+        </div>
+        <div class="quick-grid two-col">
+          <button type="button" class="quick-btn income-btn" onclick="openEntrySheet({type:'INCOME',category:'paddy_sale',calcMode:'BAG'})"><span class="em">💰</span>ડાંગર વેચાણ (મણ)</button>
+          <button type="button" class="quick-btn income-btn" onclick="openEntrySheet({type:'INCOME',category:'straw_sale',calcMode:'UNIT'})"><span class="em">🌿</span>ગંઠા વેચાણ (નંગ)</button>
+        </div>
+      `;
+
+      // KPI Grid
+      html += `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-badge" style="background:var(--income-bg);color:var(--income)">કુલ આવક</span>
+            <div class="kpi-val" style="color:var(--income)">${fmtINR(totalInc)}</div>
+            <div class="kpi-sub">${txs.filter(t => t.type === 'INCOME').length} આવક એન્ટ્રી</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-badge" style="background:var(--expense-bg);color:var(--expense)">કુલ ખર્ચ</span>
+            <div class="kpi-val" style="color:var(--expense)">${fmtINR(totalExp)}</div>
+            <div class="kpi-sub">${txs.filter(t => t.type === 'EXPENSE').length} ખર્ચ એન્ટ્રી</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-badge" style="background:${profit >= 0 ? 'var(--primary-soft)' : 'var(--expense-bg)'};color:${profit >= 0 ? 'var(--primary)' : 'var(--expense)'}">${profit >= 0 ? 'ચોખ્ખો નફો' : 'ચોખ્ખું નુકસાન'}</span>
+            <div class="kpi-val" style="color:${profit >= 0 ? 'var(--primary)' : 'var(--expense)'}">${fmtINR(profit)}</div>
+            <div class="kpi-sub">${totalVigha > 0 ? 'વીઘા દીઠ: ' + fmtINR(profPerVigha) : 'વીઘા ઉમેરો'}</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-badge" style="background:var(--warn-bg);color:var(--warn)">વીઘા દીઠ ખર્ચ</span>
+            <div class="kpi-val" style="color:var(--ink)">${fmtINR(expPerVigha)}</div>
+            <div class="kpi-sub">${fmtNum(totalVigha)} વીઘા પ્રમાણે</div>
+          </div>
+        </div>
+      `;
+
+      // Gantha summary banner if a GANTHA plot is selected
+      if (selPlot && selPlot.type === 'GANTHA') {
+        const gTotal = calcGanthaExpected(selPlot);
+        const modeTxt = selPlot.ganthaMode === 'VIGHA'
+          ? `${fmtNum(selPlot.vigha)} વીઘા × ${fmtINR(selPlot.ganthaRate)}`
+          : selPlot.ganthaMode === 'UNIT'
+            ? `${fmtNum(selPlot.ganthaUnits)} ગંઠા (નંગ) × ${fmtINR(selPlot.ganthaRate)}`
+            : `ફિક્સ ઉધડ રકમ`;
+        html += `
+          <div class="card" style="background:var(--info-bg);border-color:rgba(21,101,192,0.35)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:var(--info)">⚙️ ગંથા / મશીન હિસાબ (${escapeHtml(selPlot.name)})</div>
+                <div style="font-size:14px;font-weight:800;color:var(--ink);margin-top:2px">${modeTxt}</div>
+                ${selPlot.machineNote ? `<div style="font-size:12px;color:var(--ink-2)">${escapeHtml(selPlot.machineNote)}</div>` : ''}
+              </div>
+              <div style="font-size:20px;font-weight:900;color:var(--info)">${fmtINR(gTotal)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Stage alert card
+      if (stageStats.total > 0) {
+        html += `
+          <div class="alert-card" onclick="switchTab('stages')">
+            <div>
+              <div style="font-weight:900;font-size:14.5px;color:var(--warn)">⏰ પાક તબક્કાની યાદગીરી</div>
+              <div style="font-size:12.5px;color:var(--ink-2)">${stageStats.overdue ? stageStats.overdue + ' કામ બાકી છે • ' : ''}${stageStats.due ? stageStats.due + ' કામ નજીકમાં છે' : ''}</div>
+            </div>
+            <span style="font-weight:900;color:var(--warn);font-size:18px">→</span>
+          </div>
+        `;
+      }
+
+      // Expense category breakdown
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (sortedCats.length > 0) {
+        html += `<div class="card"><div class="sec-head" style="margin-top:0"><h3 class="sec-title">ખર્ચની વિગત (કેટેગરી મુજબ)</h3><span class="sec-sub">${fmtINR(totalExp)}</span></div>`;
+        sortedCats.forEach(([catId, amt]) => {
+          const cat = getCatObj('EXPENSE', catId);
+          const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
+          html += `
+            <div class="cat-row">
+              <div class="cat-head">
+                <span>${cat.icon} ${escapeHtml(cat.label)}</span>
+                <span>${fmtINR(amt)} (${pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // Recent Transactions
+      const recent = txs.slice(0, 6);
+      html += `<div class="sec-head"><h2 class="sec-title">છેલ્લી એન્ટ્રીઓ</h2><button type="button" class="btn btn-outline btn-sm" onclick="switchTab('ledger')">બધો હિસાબ →</button></div>`;
+      if (recent.length === 0) {
+        html += `<div class="card empty-state"><div class="e-ico">📒</div>હજુ કોઈ એન્ટ્રી નથી.<br>ઉપરના બટન પર ટૅપ કરીને પહેલો હિસાબ લખો!</div>`;
+      } else {
+        recent.forEach(tx => { html += renderTxItem(tx); });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderTxItem(tx) {
+      const cat = getCatObj(tx.type, tx.category);
+      const plot = getPlot(tx.plotId);
+      const isInc = tx.type === 'INCOME';
+      const paidTxt = tx.paidBy === 'PARTNER' ? 'ભાગિયો/માલિક' : 'હું/ખેડૂત';
+      return `
+        <div class="tx-item">
+          <div class="tx-icon" style="background:${isInc ? 'var(--income-bg)' : 'var(--expense-bg)'}">${cat.icon}</div>
+          <div class="tx-body">
+            <div class="tx-title">${escapeHtml(cat.label)}${tx.subtype ? ` • <span style="font-weight:700;color:var(--ink-2)">${escapeHtml(tx.subtype)}</span>` : ''}</div>
+            <div class="tx-meta">${fmtDate(tx.date)} • ${plot ? escapeHtml(plot.name) : 'અન્ય'} • ${paidTxt}</div>
+            ${tx.calcText ? `<div class="tx-calc">${escapeHtml(tx.calcText)}</div>` : ''}
+            ${tx.notes ? `<div class="tx-note">${escapeHtml(tx.notes)}</div>` : ''}
+          </div>
+          <div class="tx-right">
+            <div class="tx-amt" style="color:${isInc ? 'var(--income)' : 'var(--expense)'}">${isInc ? '+' : '-'}${fmtINR(tx.amount)}</div>
+            <div class="tx-actions">
+              <button type="button" class="icon-btn" onclick="openEditEntry('${tx.id}')" title="સુધારો">✏️</button>
+              <button type="button" class="icon-btn del" onclick="confirmDeleteTx('${tx.id}')" title="કાઢી નાખો">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       TAB 2: LEDGER & SETTLEMENT (ભાગ / ગંથા પતાવટ)
+       ===================================================================== */
+    function renderLedger() {
+      const container = document.getElementById('tab-ledger');
+      const allPlotTxs = filteredTransactions(false);
+      const txs = filteredTransactions(true);
+
+      let html = `
+        <div class="sec-head" style="margin-top:4px">
+          <h1 class="sec-title" style="font-size:21px">📒 હિસાબ અને ભાગ-ગંથા પતાવટ</h1>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openEntrySheet({})">+ નવી એન્ટ્રી</button>
+        </div>
+      `;
+
+      html += renderPlotPills();
+
+      // Settlement Cards for Bhag / Gantha plots
+      const settlePlots = state.ui.selectedPlotId === 'ALL'
+        ? state.plots.filter(p => p.type === 'BHAG' || p.type === 'GANTHA')
+        : state.plots.filter(p => p.id === state.ui.selectedPlotId);
+
+      settlePlots.forEach(p => {
+        if (p.type === 'BHAG') html += renderBhagSettlementCard(p);
+        else if (p.type === 'GANTHA') html += renderGanthaSettlementCard(p);
+      });
+
+      // Share & CSV Export row
+      html += `
+        <div class="btn-row" style="margin-bottom:12px">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%" onclick="copyLedgerSummary()">📲 WhatsApp / કોપી</button>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%" onclick="exportCSV()">📥 Excel (CSV) ડાઉનલોડ</button>
+        </div>
+      `;
+
+      // Filters
+      html += `
+        <div class="card" style="padding:12px">
+          <input id="ledger-search-inp" type="text" class="input" style="margin-bottom:8px" placeholder="શોધો (દા.ત. ગંઠા, બેરલ મશીન, ડીઝલ, કટર...)" value="${escapeHtml(state.ui.ledgerSearch)}" oninput="onLedgerSearch(this.value)" />
+          <div class="grid-2">
+            <select class="input" onchange="state.ui.ledgerType=this.value;renderLedger()">
+              <option value="ALL" ${state.ui.ledgerType === 'ALL' ? 'selected' : ''}>બધું (આવક+ખર્ચ)</option>
+              <option value="EXPENSE" ${state.ui.ledgerType === 'EXPENSE' ? 'selected' : ''}>ફક્ત ખર્ચ</option>
+              <option value="INCOME" ${state.ui.ledgerType === 'INCOME' ? 'selected' : ''}>ફક્ત આવક</option>
+            </select>
+            <select class="input" onchange="state.ui.ledgerPaidBy=this.value;renderLedger()">
+              <option value="ALL" ${state.ui.ledgerPaidBy === 'ALL' ? 'selected' : ''}>કોણે ચૂકવ્યું (બધા)</option>
+              <option value="FARMER" ${state.ui.ledgerPaidBy === 'FARMER' ? 'selected' : ''}>હું / ખેડૂત</option>
+              <option value="PARTNER" ${state.ui.ledgerPaidBy === 'PARTNER' ? 'selected' : ''}>ભાગિયો / માલિક</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      let inc = 0, exp = 0;
+      txs.forEach(t => { if (t.type === 'INCOME') inc += Number(t.amount) || 0; else exp += Number(t.amount) || 0; });
+
+      html += `<div class="sec-head" style="margin-top:4px"><span class="sec-title">એન્ટ્રીઓ (${txs.length} / ${allPlotTxs.length})</span><span class="sec-sub">આવક ${fmtINR(inc)} | ખર્ચ ${fmtINR(exp)}</span></div>`;
+
+      if (txs.length === 0) {
+        html += `<div class="card empty-state"><div class="e-ico">🔍</div>કોઈ એન્ટ્રી મળી નથી.</div>`;
+      } else {
+        txs.forEach(tx => { html += renderTxItem(tx); });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function onLedgerSearch(val) {
+      state.ui.ledgerSearch = val;
+      const pos = document.getElementById('ledger-search-inp')?.selectionStart || val.length;
+      renderLedger();
+      const inp = document.getElementById('ledger-search-inp');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+
+    function renderBhagSettlementCard(p) {
+      const pTxs = state.transactions.filter(t => t.plotId === p.id);
+      let fPaid = 0, pPaid = 0, fInc = 0, pInc = 0;
+      pTxs.forEach(t => {
+        const a = Number(t.amount) || 0;
+        if (t.type === 'EXPENSE') { if (t.paidBy === 'PARTNER') pPaid += a; else fPaid += a; }
+        else { if (t.paidBy === 'PARTNER') pInc += a; else fInc += a; }
+      });
+      const totalExp = fPaid + pPaid;
+      const totalInc = fInc + pInc;
+      const sharePct = Math.min(100, Math.max(0, Number(p.sharePct) || 50));
+      const partnerPct = 100 - sharePct;
+
+      let fExpShare = totalExp * (sharePct / 100);
+      if (p.expSplit === 'HALF') fExpShare = totalExp * 0.5;
+      else if (p.expSplit === 'FARMER') fExpShare = totalExp;
+      else if (p.expSplit === 'PARTNER') fExpShare = 0;
+
+      const fIncShare = totalInc * (sharePct / 100);
+      const fNetExpected = fIncShare - fExpShare;
+      const fNetActual = fInc - fPaid;
+      const diff = fNetExpected - fNetActual; // >0 means partner owes farmer
+
+      const pName = escapeHtml(p.partner || 'ભાગિયો/માલિક');
+      const settleMsg = Math.abs(diff) < 1
+        ? '✅ હિસાબ પૂરો સરભર છે!'
+        : diff > 0
+          ? `💰 ${pName} એ તમને ${fmtINR(diff)} આપવાના છે.`
+          : `💸 તમારે ${pName} ને ${fmtINR(Math.abs(diff))} આપવાના છે.`;
+
+      return `
+        <div class="card" style="border-color:rgba(178,106,0,0.4)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-weight:900;font-size:15px">🤝 ${escapeHtml(p.name)} — ભાગ પતાવટ</div>
+            <span class="type-chip tc-BHAG">${fmtNum(sharePct)}% / ${fmtNum(partnerPct)}%</span>
+          </div>
+          <div class="settle-line"><span>કુલ આવક / વેચાણ</span><strong>${fmtINR(totalInc)}</strong></div>
+          <div class="settle-line"><span>કુલ ખર્ચ (તમે ${fmtINR(fPaid)} + ${pName} ${fmtINR(pPaid)})</span><strong>${fmtINR(totalExp)}</strong></div>
+          <div class="settle-line"><span>તમારો આવક ભાગ (${fmtNum(sharePct)}%)</span><strong>${fmtINR(fIncShare)}</strong></div>
+          <div class="settle-line"><span>તમારો ખર્ચ ભાગ</span><strong>${fmtINR(fExpShare)}</strong></div>
+          <div class="settle-result">${settleMsg}</div>
+        </div>
+      `;
+    }
+
+    function calcGanthaExpected(p) {
+      if (p.ganthaMode === 'VIGHA') return (Number(p.vigha) || 0) * (Number(p.ganthaRate) || 0);
+      if (p.ganthaMode === 'UNIT') return (Number(p.ganthaUnits) || 0) * (Number(p.ganthaRate) || 0);
+      return Number(p.ganthaRate) || 0;
+    }
+
+    function renderGanthaSettlementCard(p) {
+      const pTxs = state.transactions.filter(t => t.plotId === p.id);
+      let exp = 0, inc = 0;
+      pTxs.forEach(t => {
+        const a = Number(t.amount) || 0;
+        if (t.type === 'INCOME') inc += a; else exp += a;
+      });
+      const expected = calcGanthaExpected(p);
+      const pending = expected - exp;
+      const modeDesc = p.ganthaMode === 'VIGHA'
+        ? `${fmtNum(p.vigha)} વીઘા × ${fmtINR(p.ganthaRate)}`
+        : p.ganthaMode === 'UNIT'
+          ? `${fmtNum(p.ganthaUnits)} ગંઠા (નંગ) × ${fmtINR(p.ganthaRate)}`
+          : `ફિક્સ ઉધડ`;
+
+      return `
+        <div class="card" style="border-color:rgba(21,101,192,0.38)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-weight:900;font-size:15px">⚙️ ${escapeHtml(p.name)} — ગંથા / મશીન હિસાબ</div>
+            <span class="type-chip tc-GANTHA">${p.ganthaMode === 'VIGHA' ? 'વીઘા ઉપર' : p.ganthaMode === 'UNIT' ? 'નંગ/મશીન ઉપર' : 'ફિક્સ'}</span>
+          </div>
+          ${p.machineNote ? `<div style="font-size:12px;color:var(--ink-2);margin-bottom:6px">🛠️ ${escapeHtml(p.machineNote)}</div>` : ''}
+          <div class="settle-line"><span>નક્કી થયેલ ગંથા (${modeDesc})</span><strong>${fmtINR(expected)}</strong></div>
+          <div class="settle-line"><span>અત્યાર સુધી થયેલ ખર્ચ / ચૂકવણી</span><strong>${fmtINR(exp)}</strong></div>
+          <div class="settle-line"><span>આવક / વેચાણ</span><strong>${fmtINR(inc)}</strong></div>
+          <div class="settle-result">${expected > 0 ? (pending >= 0 ? `ગંથા રકમમાં બાકી: ${fmtINR(pending)}` : `નક્કી કરતાં વધુ ખર્ચ: ${fmtINR(Math.abs(pending))}`) : 'ખેતર સેટિંગમાં ગંથા ભાવ ઉમેરો.'}</div>
+        </div>
+      `;
+    }
+
+    function copyLedgerSummary() {
+      const selPlot = state.ui.selectedPlotId === 'ALL' ? null : getPlot(state.ui.selectedPlotId);
+      const txs = filteredTransactions(false);
+      let inc = 0, exp = 0;
+      txs.forEach(t => { if (t.type === 'INCOME') inc += Number(t.amount) || 0; else exp += Number(t.amount) || 0; });
+      const lines = [
+        `🌾 *${state.settings.farmName || 'ડાંગર હિસાબ'}* (${state.settings.season || ''})`,
+        `ખેતર: ${selPlot ? selPlot.name : 'બધા ખેતર'}`,
+        `તારીખ: ${fmtDate(todayISO())}`,
+        `-------------------`,
+        `કુલ આવક: ${fmtINR(inc)}`,
+        `કુલ ખર્ચ: ${fmtINR(exp)}`,
+        `ચોખ્ખો નફો/નુકસાન: ${fmtINR(inc - exp)}`,
+        `-------------------`
+      ];
+      txs.slice(0, 15).forEach(t => {
+        const c = getCatObj(t.type, t.category);
+        lines.push(`${fmtDate(t.date)} | ${c.label}: ${t.type === 'INCOME' ? '+' : '-'}${fmtINR(t.amount)}${t.calcText ? ' (' + t.calcText + ')' : ''}`);
+      });
+      if (txs.length > 15) lines.push(`...અને બીજી ${txs.length - 15} એન્ટ્રી.`);
+      copyTextSafe(lines.join('\n'), 'હિસાબની વિગત કોપી થઈ! WhatsApp માં પેસ્ટ કરો.');
+    }
+
+    function exportCSV() {
+      const rows = [['તારીખ', 'ખેતર', 'પ્રકાર', 'કેટેગરી', 'પેટા પ્રકાર', 'ગણતરી', 'રકમ (₹)', 'કોણે ચૂકવ્યું', 'નોંધ']];
+      state.transactions.forEach(t => {
+        const p = getPlot(t.plotId);
+        const c = getCatObj(t.type, t.category);
+        rows.push([
+          t.date || '',
+          p ? p.name : '',
+          t.type === 'INCOME' ? 'આવક' : 'ખર્ચ',
+          c.label,
+          t.subtype || '',
+          t.calcText || '',
+          t.amount || 0,
+          t.paidBy === 'PARTNER' ? 'ભાગિયો/માલિક' : 'હું/ખેડૂત',
+          t.notes || ''
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`dangar-hisab-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('Excel (CSV) ફાઈલ ડાઉનલોડ થઈ!');
+    }
+
+    /* =====================================================================
+       TAB 3: CROP STAGES
+       ===================================================================== */
+    function renderStages() {
+      const container = document.getElementById('tab-stages');
+      const today = todayISO();
+      let list = state.stages.filter(st => state.ui.selectedPlotId === 'ALL' || st.plotId === state.ui.selectedPlotId);
+      list = list.slice().sort((a, b) => (Number(a.done) - Number(b.done)) || ((a.dayOffset || 0) - (b.dayOffset || 0)));
+
+      let html = `
+        <div class="sec-head" style="margin-top:4px">
+          <h1 class="sec-title" style="font-size:21px">🌱 પાક તબક્કા અને યાદગીરી</h1>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openStageSheet()">+ તબક્કો</button>
+        </div>
+      `;
+      html += renderPlotPills();
+
+      if (list.length === 0) {
+        html += `<div class="card empty-state"><div class="e-ico">🌱</div>આ ખેતર માટે કોઈ તબક્કા નથી.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:10px" onclick="addDefaultStagesForSelected()">ડાંગરના પ્રમાણભૂત તબક્કા ઉમેરો</button></div>`;
+      } else {
+        list.forEach(st => {
+          const p = getPlot(st.plotId);
+          const dueDate = p && p.startDate ? addDays(p.startDate, st.dayOffset) : '';
+          let badgeClass = 'st-up', badgeTxt = 'આગળનું કામ';
+          if (st.done) { badgeClass = 'st-done'; badgeTxt = 'થઈ ગયું ✓'; }
+          else if (dueDate) {
+            const diff = diffDays(today, dueDate);
+            if (diff < 0) { badgeClass = 'st-over'; badgeTxt = `${Math.abs(diff)} દિવસ મોડું`; }
+            else if (diff === 0) { badgeClass = 'st-due'; badgeTxt = 'આજે કરવાનું છે!'; }
+            else if (diff <= 3) { badgeClass = 'st-due'; badgeTxt = `${diff} દિવસમાં`; }
+            else { badgeClass = 'st-up'; badgeTxt = `${diff} દિવસ બાકી`; }
+          }
+          html += `
+            <div class="card" style="opacity:${st.done ? 0.78 : 1}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div>
+                  <span class="stage-badge ${badgeClass}">${badgeTxt}</span>
+                  <div style="font-weight:800;font-size:15.5px;margin-top:6px;${st.done ? 'text-decoration:line-through' : ''}">${escapeHtml(st.title)}</div>
+                  <div style="font-size:12px;color:var(--ink-2);margin-top:2px">
+                    ${p ? escapeHtml(p.name) : ''} • રોપણીનો ${st.dayOffset}મો દિવસ ${dueDate ? '• ' + fmtDate(dueDate) : ''}
+                  </div>
+                  ${st.note ? `<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${escapeHtml(st.note)}</div>` : ''}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+                  <button type="button" class="btn btn-sm ${st.done ? 'btn-outline' : 'btn-income'}" onclick="toggleStageDone('${st.id}')">${st.done ? 'ફરી ખોલો' : 'થઈ ગયું ✓'}</button>
+                  <button type="button" class="icon-btn del" onclick="deleteStage('${st.id}')" title="કાઢી નાખો">🗑️</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function toggleStageDone(id) {
+      const st = state.stages.find(s => s.id === id);
+      if (!st) return;
+      st.done = !st.done;
+      st.doneDate = st.done ? todayISO() : '';
+      saveState();
+      updateStagesBadge();
+      renderStages();
+      showToast(st.done ? 'તબક્કો પૂર્ણ થયો ✓' : 'તબક્કો ફરી ચાલુ કર્યો');
+    }
+
+    function deleteStage(id) {
+      openConfirm('તબક્કો કાઢી નાખો?', 'આ પાક તબક્કો કાઢી નાખવો છે?', () => {
+        state.stages = state.stages.filter(s => s.id !== id);
+        saveState();
+        updateStagesBadge();
+        renderStages();
+      }, 'કાઢી નાખો');
+    }
+
+    function openStageSheet() {
+      const sel = document.getElementById('stage-plot');
+      sel.innerHTML = state.plots.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      if (state.ui.selectedPlotId !== 'ALL') sel.value = state.ui.selectedPlotId;
+      document.getElementById('stage-title').value = '';
+      document.getElementById('stage-day').value = '';
+      document.getElementById('stage-note').value = '';
+      document.getElementById('stage-sheet-backdrop').classList.add('open');
+    }
+
+    function closeStageSheet() {
+      document.getElementById('stage-sheet-backdrop').classList.remove('open');
+    }
+
+    function saveCustomStage() {
+      const title = document.getElementById('stage-title').value.trim();
+      const dayOffset = Number(document.getElementById('stage-day').value) || 0;
+      const plotId = document.getElementById('stage-plot').value;
+      const note = document.getElementById('stage-note').value.trim();
+      if (!title) { showToast('કૃપા કરીને તબક્કાનું નામ લખો.'); return; }
+      state.stages.push({ id: uid('st'), plotId, dayOffset, title, note, done: false, doneDate: '' });
+      saveState();
+      closeStageSheet();
+      renderStages();
+      showToast('નવો તબક્કો ઉમેરાયો ✓');
+    }
+
+    function addDefaultStagesForSelected() {
+      const plotId = state.ui.selectedPlotId !== 'ALL' ? state.ui.selectedPlotId : (state.plots[0] && state.plots[0].id);
+      if (!plotId) return;
+      DEFAULT_STAGE_TEMPLATES.forEach(s => {
+        state.stages.push({ id: uid('st'), plotId, dayOffset: s.dayOffset, title: s.title, note: s.note, done: false, doneDate: '' });
+      });
+      saveState();
+      renderStages();
+      showToast('ડાંગરના તબક્કા ઉમેરાયા ✓');
+    }
+
+    /* =====================================================================
+       TAB 4: PHOTOS (Stored safely in IndexedDB with compression)
+       ===================================================================== */
+    function renderPhotos() {
+      const container = document.getElementById('tab-photos');
+      const filtered = currentPhotos.filter(ph => state.ui.selectedPlotId === 'ALL' || ph.plotId === state.ui.selectedPlotId);
+      const plotOpts = state.plots.map(p => `<option value="${p.id}" ${state.ui.selectedPlotId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+
+      let html = `
+        <div class="sec-head" style="margin-top:4px">
+          <h1 class="sec-title" style="font-size:21px">📷 ખેતર અને પાકના ફોટા</h1>
+          <span class="sec-sub">${filtered.length} ફોટા</span>
+        </div>
+      `;
+      html += renderPlotPills();
+
+      html += `
+        <div class="card">
+          <div class="grid-2" style="margin-bottom:8px">
+            <select id="photo-plot-sel" class="input">${plotOpts}</select>
+            <input id="photo-cap-inp" type="text" class="input" placeholder="ફોટાની વિગત (દા.ત. બિલ/પાક)" />
+          </div>
+          <input id="photo-file-inp" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this)" />
+          <input id="photo-gallery-inp" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this)" />
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('photo-file-inp').click()">📸 કેમેરાથી પાડો</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('photo-gallery-inp').click()">🖼️ ગેલેરીમાંથી લો</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:8px;text-align:center">ફોટા ઓટોમેટિક કોમ્પ્રેસ થઈને ફોનમાં સુરક્ષિત સેવ થાય છે.</div>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        html += `<div class="card empty-state"><div class="e-ico">🖼️</div>હજુ કોઈ ફોટા નથી.<br>ખાતર-દવાના બિલ, મશીન રીસીપ્ટ કે પાકના ફોટા સાચવો.</div>`;
+      } else {
+        html += `<div class="pgrid">`;
+        filtered.forEach(ph => {
+          const p = getPlot(ph.plotId);
+          html += `
+            <div class="pcard">
+              <img src="${ph.dataUrl}" alt="${escapeHtml(ph.caption || 'ફોટો')}" onclick="openPhotoViewer('${ph.id}')" />
+              <button type="button" class="icon-btn del" onclick="confirmDeletePhoto('${ph.id}')" title="કાઢી નાખો">🗑️</button>
+              <div class="pcap"><strong>${p ? escapeHtml(p.name) : ''}</strong> • ${fmtDate(ph.date)}${ph.caption ? '<br>' + escapeHtml(ph.caption) : ''}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function handlePhotoUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const plotId = document.getElementById('photo-plot-sel')?.value || (state.plots[0] && state.plots[0].id);
+      const caption = (document.getElementById('photo-cap-inp')?.value || '').trim();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxSide = 900;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          await savePhotoToDB({ id: uid('ph'), plotId, caption, date: todayISO(), dataUrl });
+          input.value = '';
+          renderPhotos();
+          showToast('ફોટો સુરક્ષિત સેવ થઈ ગયો ✓');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openPhotoViewer(id) {
+      const ph = currentPhotos.find(x => x.id === id);
+      if (!ph) return;
+      document.getElementById('photo-viewer-img').src = ph.dataUrl;
+      const p = getPlot(ph.plotId);
+      document.getElementById('photo-viewer-cap').textContent = `${p ? p.name + ' • ' : ''}${fmtDate(ph.date)}${ph.caption ? ' — ' + ph.caption : ''}`;
+      document.getElementById('photo-viewer').classList.add('open');
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photo-viewer').classList.remove('open');
+    }
+
+    function confirmDeletePhoto(id) {
+      openConfirm('ફોટો કાઢી નાખો?', 'આ ફોટો કાયમ માટે કાઢી નાખવો છે?', async () => {
+        await deletePhotoFromDB(id);
+        renderPhotos();
+        showToast('ફોટો કાઢી નાખ્યો');
+      }, 'કાઢી નાખો');
+    }
+
+    /* =====================================================================
+       TAB 5: PLOTS, SETTINGS & BACKUP
+       ===================================================================== */
+    function renderPlots() {
+      const container = document.getElementById('tab-plots');
+      let html = `
+        <div class="sec-head" style="margin-top:4px">
+          <h1 class="sec-title" style="font-size:21px">🚜 ખેતર, સેટિંગ અને બેકઅપ</h1>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openPlotSheet(null)">+ નવું ખેતર</button>
+        </div>
+      `;
+
+      state.plots.forEach(p => {
+        const pTxs = state.transactions.filter(t => t.plotId === p.id);
+        let inc = 0, exp = 0;
+        pTxs.forEach(t => { if (t.type === 'INCOME') inc += Number(t.amount) || 0; else exp += Number(t.amount) || 0; });
+        const ganthaExtra = p.type === 'GANTHA'
+          ? `<div style="font-size:12px;color:var(--info);margin-top:3px">ગંથા: ${p.ganthaMode === 'VIGHA' ? fmtNum(p.vigha) + ' વીઘા × ' + fmtINR(p.ganthaRate) : p.ganthaMode === 'UNIT' ? fmtNum(p.ganthaUnits) + ' નંગ × ' + fmtINR(p.ganthaRate) : 'ફિક્સ ' + fmtINR(p.ganthaRate)} = <strong>${fmtINR(calcGanthaExpected(p))}</strong></div>`
+          : '';
+        const bhagExtra = p.type === 'BHAG'
+          ? `<div style="font-size:12px;color:var(--warn);margin-top:3px">મારો ભાગ: ${fmtNum(p.sharePct)}%${p.partner ? ' • ભાગીદાર: ' + escapeHtml(p.partner) : ''}</div>`
+          : '';
+
+        html += `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span style="font-weight:900;font-size:16px">${escapeHtml(p.name)}</span>
+                  <span class="type-chip tc-${p.type}">${plotTypeLabel(p.type)}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px">
+                  ${fmtNum(p.vigha)} વીઘા${p.variety ? ' • ' + escapeHtml(p.variety) : ''}${p.startDate ? ' • રોપણી: ' + fmtDate(p.startDate) : ''}
+                </div>
+                ${bhagExtra}${ganthaExtra}
+                <div style="font-size:12px;color:var(--muted);margin-top:5px">આવક: ${fmtINR(inc)} • ખર્ચ: ${fmtINR(exp)} • નફો: ${fmtINR(inc - exp)}</div>
+              </div>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="icon-btn" onclick="openPlotSheet('${p.id}')" title="સુધારો">✏️</button>
+                <button type="button" class="icon-btn del" onclick="confirmDeletePlot('${p.id}')" title="કાઢી નાખો">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      // App Customization Settings (so others can use it too!)
+      html += `
+        <div class="card">
+          <h3 class="sec-title" style="margin-bottom:10px">⚙️ એપ / ખેડૂતનું નામ (સેટિંગ)</h3>
+          <div class="field">
+            <label>એપનું / ફાર્મનું નામ</label>
+            <input id="set-farm-name" type="text" class="input" value="${escapeHtml(state.settings.farmName)}" placeholder="દા.ત. પટેલ ફાર્મ / ડાંગર હિસાબ" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>ખેડૂતનું નામ</label>
+              <input id="set-owner-name" type="text" class="input" value="${escapeHtml(state.settings.ownerName)}" placeholder="તમારું નામ" />
+            </div>
+            <div class="field">
+              <label>સીઝન / વર્ષ</label>
+              <input id="set-season" type="text" class="input" value="${escapeHtml(state.settings.season)}" placeholder="ખરીફ 2026" />
+            </div>
+          </div>
+          <div class="field">
+            <label>📝 6-મહિનાની ટેસ્ટ / Play Store માટે સુધારા નોંધ</label>
+            <textarea id="set-trial-notes" placeholder="એપ વાપરતી વખતે કોઈ ભૂલ દેખાય કે નવું ફીચર ઉમેરવું હોય તો અહીં લખી રાખો...">${escapeHtml(state.settings.trialNotes || '')}</textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveSettings()">સેટિંગ સાચવો ✓</button>
+        </div>
+
+        <div class="card">
+          <h3 class="sec-title" style="margin-bottom:6px">💾 ઓટો-સેવ અને બેકઅપ</h3>
+          <p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">ફોન સ્વીચ ઓફ થઈ જાય તો પણ તમારી બધી એન્ટ્રી અને ફોટા ઓટોમેટિક ફોનમાં સેવ રહે છે. વધારાની સુરક્ષા માટે બેકઅપ ફાઈલ ડાઉનલોડ કરી રાખો.</p>
+          <div class="btn-row" style="margin-bottom:8px">
+            <button type="button" class="btn btn-primary" onclick="downloadBackupJSON()">⬇️ બેકઅપ લો (JSON)</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('restore-file-inp').click()">⬆️ બેકઅપ પાછો લાવો</button>
+          </div>
+          <input id="restore-file-inp" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackupJSON(this)" />
+          <div class="btn-row" style="margin-bottom:10px">
+            <button type="button" class="btn btn-outline" onclick="exportCSV()">📊 Excel (CSV)</button>
+            <button type="button" class="btn btn-danger" onclick="confirmResetApp()">🗑️ બધો ડેટા સાફ</button>
+          </div>
+          <div class="card-soft" style="margin-bottom:0;font-size:12.5px;color:var(--ink-2)">
+            <strong>📲 ફોનમાં એપ તરીકે રાખવા:</strong><br>
+            આ ફાઈલને Google Chrome માં ખોલો → ઉપરના 3 ટપકાં (⋮) દબાવો → <strong>"Add to Home Screen"</strong> દબાવો. ઈન્ટરનેટ વગર પણ એપ ચાલશે!
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function saveSettings() {
+      state.settings.farmName = document.getElementById('set-farm-name').value.trim() || 'ડાંગર હિસાબ';
+      state.settings.ownerName = document.getElementById('set-owner-name').value.trim();
+      state.settings.season = document.getElementById('set-season').value.trim();
+      const tn = document.getElementById('set-trial-notes');
+      if (tn) state.settings.trialNotes = tn.value;
+      saveState();
+      showToast('સેટિંગ સાચવાયું ✓');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadBackupJSON() {
+      const payload = { version: 2, exportedAt: new Date().toISOString(), data: state };
+      downloadFile(`dangar-hisab-backup-${todayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('બેકઅપ ફાઈલ ડાઉનલોડ થઈ ✓');
+    }
+
+    function restoreBackupJSON(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const restored = parsed.data || parsed;
+          if (!restored || !Array.isArray(restored.plots)) throw new Error('invalid');
+          openConfirm('બેકઅપ પાછો લાવવો?', 'હાલનો ડેટા બદલાઈને બેકઅપ ફાઈલનો ડેટા આવી જશે.', () => {
+            state = Object.assign(defaultState(), restored);
+            saveState();
+            renderCurrentTab();
+            showToast('બેકઅપ સફળતાપૂર્વક પાછો આવી ગયો ✓');
+          }, 'હા, લાવો');
+        } catch (err) {
+          showToast('ખોટી બેકઅપ ફાઈલ છે.');
+        }
+        input.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetApp() {
+      openConfirm('બધો ડેટા સાફ કરવો છે?', 'તમારી બધી એન્ટ્રીઓ અને ખેતરની વિગત ભૂંસાઈ જશે. પહેલા બેકઅપ લઈ લેજો.', () => {
+        state = defaultState();
+        clearEntryDraft();
+        saveState();
+        renderCurrentTab();
+        showToast('બધો ડેટા સાફ કરીને નવી શરૂઆત થઈ.');
+      }, 'હા, સાફ કરો');
+    }
+
+    /* =====================================================================
+       ENTRY SHEET (Quick Expense / Income with Smart Calculator)
+       ===================================================================== */
+    function openEntrySheet(opts = {}) {
+      editingTxId = null;
+      document.getElementById('entry-sheet-title').textContent = '➕ ઝડપી એન્ટ્રી';
+      document.getElementById('save-entry-btn').textContent = 'હિસાબમાં સાચવો ✓';
+
+      entryType = opts.type || 'EXPENSE';
+      entryPaidBy = opts.paidBy || 'FARMER';
+      entryCalcMode = opts.calcMode || 'DIRECT';
+
+      populateCategorySelect(opts.category);
+      populatePlotSelect('entry-plot', state.ui.selectedPlotId !== 'ALL' ? state.ui.selectedPlotId : (state.plots[0] && state.plots[0].id));
+
+      document.getElementById('calc-qty').value = '';
+      document.getElementById('calc-rate').value = '';
+      document.getElementById('entry-amount').value = '';
+      document.getElementById('entry-date').value = todayISO();
+      document.getElementById('entry-notes').value = '';
+
+      setEntryType(entryType, opts.category);
+      setPaidBy(entryPaidBy);
+      setCalcMode(entryCalcMode);
+
+      if (entryCalcMode === 'VIGHA') {
+        const p = getPlot(document.getElementById('entry-plot').value);
+        if (p && p.vigha) document.getElementById('calc-qty').value = p.vigha;
+      }
+
+      document.getElementById('entry-sheet-backdrop').classList.add('open');
+      recalcEntryAmount();
+    }
+
+    function restoreEntryDraft() {
+      const d = getEntryDraft();
+      if (!d) return;
+      openEntrySheet({ type: d.type, category: d.category, paidBy: d.paidBy, calcMode: d.calcMode });
+      setTimeout(() => {
+        if (d.plotId) document.getElementById('entry-plot').value = d.plotId;
+        if (d.subtype) document.getElementById('entry-subtype').value = d.subtype;
+        document.getElementById('calc-qty').value = d.qty || '';
+        if (d.unit) document.getElementById('calc-unit').value = d.unit;
+        document.getElementById('calc-rate').value = d.rate || '';
+        document.getElementById('entry-amount').value = d.amount || '';
+        if (d.date) document.getElementById('entry-date').value = d.date;
+        document.getElementById('entry-notes').value = d.notes || '';
+        recalcEntryAmount();
+      }, 20);
+    }
+
+    function openEditEntry(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      editingTxId = tx.id;
+      document.getElementById('entry-sheet-title').textContent = '✏️ એન્ટ્રી સુધારો';
+      document.getElementById('save-entry-btn').textContent = 'ફેરફાર સાચવો ✓';
+
+      entryType = tx.type;
+      entryPaidBy = tx.paidBy || 'FARMER';
+      entryCalcMode = tx.calcMode || 'DIRECT';
+
+      populateCategorySelect(tx.category);
+      populatePlotSelect('entry-plot', tx.plotId);
+      setEntryType(tx.type, tx.category);
+      setPaidBy(entryPaidBy);
+      setCalcMode(entryCalcMode);
+
+      if (tx.subtype) document.getElementById('entry-subtype').value = tx.subtype;
+      document.getElementById('calc-qty').value = tx.qty || '';
+      if (tx.unit) document.getElementById('calc-unit').value = tx.unit;
+      document.getElementById('calc-rate').value = tx.rate || '';
+      document.getElementById('entry-amount').value = tx.amount || '';
+      document.getElementById('entry-date').value = tx.date || todayISO();
+      document.getElementById('entry-notes').value = tx.notes || '';
+
+      recalcEntryAmount(false);
+      document.getElementById('entry-sheet-backdrop').classList.add('open');
+    }
+
+    function closeEntrySheet() {
+      document.getElementById('entry-sheet-backdrop').classList.remove('open');
+    }
+
+    function populateCategorySelect(selectedId) {
+      const list = entryType === 'INCOME' ? INCOME_CATS : EXPENSE_CATS;
+      const sel = document.getElementById('entry-category');
+      sel.innerHTML = list.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('');
+      if (selectedId && list.some(c => c.id === selectedId)) sel.value = selectedId;
+      onCategoryChange();
+    }
+
+    function populatePlotSelect(elId, selectedId) {
+      const sel = document.getElementById(elId);
+      sel.innerHTML = state.plots.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${plotTypeLabel(p.type)})</option>`).join('');
+      if (selectedId && state.plots.some(p => p.id === selectedId)) sel.value = selectedId;
+    }
+
+    function setEntryType(type, keepCatId) {
+      entryType = type;
+      const segExp = document.getElementById('seg-exp');
+      const segInc = document.getElementById('seg-inc');
+      segExp.className = 'seg-btn' + (type === 'EXPENSE' ? ' active-exp' : '');
+      segInc.className = 'seg-btn' + (type === 'INCOME' ? ' active-inc' : '');
+      document.getElementById('paid-by-label').textContent = type === 'INCOME' ? 'પૈસા કોની પાસે આવ્યા?' : 'પૈસા કોણે ચૂકવ્યા?';
+      populateCategorySelect(keepCatId);
+      if (entryCalcMode === 'BAG') {
+        document.getElementById('calc-qty-label').textContent = type === 'INCOME' ? 'ડાંગર વજન (મણ)' : 'થેલી / મણ';
+        document.getElementById('calc-rate-label').textContent = type === 'INCOME' ? 'મણ દીઠ ભાવ (₹)' : 'ભાવ (₹)';
+        document.getElementById('calc-unit').value = type === 'INCOME' ? 'મણ' : 'થેલી';
+      }
+      saveEntryDraft();
+    }
+
+    function onCategoryChange() {
+      const catId = document.getElementById('entry-category').value;
+      const cat = getCatObj(entryType, catId);
+      const wrap = document.getElementById('subtype-wrap');
+      const sel = document.getElementById('entry-subtype');
+      if (cat && cat.subtypes && cat.subtypes.length > 0) {
+        wrap.classList.remove('hidden');
+        document.getElementById('subtype-label').textContent = `${cat.icon} ${cat.label} — પ્રકાર`;
+        sel.innerHTML = cat.subtypes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+
+      // Smart unit default
+      const unitSel = document.getElementById('calc-unit');
+      if (catId === 'fert') unitSel.value = 'થેલી';
+      else if (catId === 'straw_sale') unitSel.value = 'ગંઠા (નંગ)';
+      else if (catId === 'borewell') unitSel.value = 'કલાક';
+      else if (catId === 'diesel') unitSel.value = 'લિટર';
+      else if (catId === 'labor') unitSel.value = 'મજૂર';
+      else if (catId === 'paddy_sale') unitSel.value = 'મણ';
+      else if (catId === 'tractor' || catId === 'cutter' || catId === 'barrel' || catId === 'gantha') unitSel.value = 'વીઘા';
+    }
+
+    function onEntryPlotChange() {
+      if (entryCalcMode === 'VIGHA') {
+        const p = getPlot(document.getElementById('entry-plot').value);
+        if (p && p.vigha) {
+          document.getElementById('calc-qty').value = p.vigha;
+          recalcEntryAmount();
+        }
+      }
+    }
+
+    function setPaidBy(who) {
+      entryPaidBy = who;
+      document.getElementById('paid-farmer').className = 'seg-btn' + (who === 'FARMER' ? ' active' : '');
+      document.getElementById('paid-partner').className = 'seg-btn' + (who === 'PARTNER' ? ' active' : '');
+      saveEntryDraft();
+    }
+
+    function setCalcMode(mode) {
+      entryCalcMode = mode;
+      ['DIRECT', 'VIGHA', 'UNIT', 'BAG'].forEach(m => {
+        document.getElementById('cm-' + m).className = 'seg-btn' + (m === mode ? ' active' : '');
+      });
+      const wrap = document.getElementById('calc-inputs-wrap');
+      const prev = document.getElementById('calc-preview-box');
+      if (mode === 'DIRECT') {
+        wrap.classList.add('hidden');
+        prev.classList.add('hidden');
+      } else {
+        wrap.classList.remove('hidden');
+        const unitSel = document.getElementById('calc-unit');
+        if (mode === 'VIGHA') {
+          document.getElementById('calc-qty-label').textContent = 'વીઘા';
+          document.getElementById('calc-rate-label').textContent = 'વીઘા ભાવ (₹)';
+          unitSel.value = 'વીઘા';
+          const p = getPlot(document.getElementById('entry-plot').value);
+          if (p && p.vigha && !document.getElementById('calc-qty').value) {
+            document.getElementById('calc-qty').value = p.vigha;
+          }
+        } else if (mode === 'UNIT') {
+          document.getElementById('calc-qty-label').textContent = 'ગંઠા (નંગ) / કલાક';
+          document.getElementById('calc-rate-label').textContent = 'એકમ ભાવ (₹)';
+          if (unitSel.value === 'વીઘા') unitSel.value = 'નંગ';
+        } else if (mode === 'BAG') {
+          document.getElementById('calc-qty-label').textContent = entryType === 'INCOME' ? 'ડાંગર વજન (મણ)' : 'થેલી / મણ';
+          document.getElementById('calc-rate-label').textContent = entryType === 'INCOME' ? 'મણ દીઠ ભાવ (₹)' : 'ભાવ (₹)';
+          unitSel.value = entryType === 'INCOME' ? 'મણ' : 'થેલી';
+        }
+        recalcEntryAmount();
+      }
+      saveEntryDraft();
+    }
+
+    function recalcEntryAmount(overwriteAmount = true) {
+      const prev = document.getElementById('calc-preview-box');
+      if (entryCalcMode === 'DIRECT') {
+        prev.classList.add('hidden');
+        return;
+      }
+      const qty = parseFloat(document.getElementById('calc-qty').value) || 0;
+      const rate = parseFloat(document.getElementById('calc-rate').value) || 0;
+      const unit = document.getElementById('calc-unit').value || 'નંગ';
+      const total = Math.round(qty * rate * 100) / 100;
+      if (qty > 0 || rate > 0) {
+        prev.classList.remove('hidden');
+        document.getElementById('calc-preview-text').textContent = `ગણતરી: ${fmtNum(qty)} ${unit} × ${fmtINR(rate)}`;
+        document.getElementById('calc-preview-total').textContent = fmtINR(total);
+        if (overwriteAmount && qty > 0 && rate > 0) {
+          document.getElementById('entry-amount').value = total;
+        }
+      } else {
+        prev.classList.add('hidden');
+      }
+    }
+
+    function saveEntry() {
+      const amount = parseFloat(document.getElementById('entry-amount').value);
+      if (!amount || amount <= 0) {
+        showToast('કૃપા કરીને સાચી રકમ (₹) લખો.');
+        document.getElementById('entry-amount').focus();
+        return;
+      }
+      const plotId = document.getElementById('entry-plot').value;
+      const category = document.getElementById('entry-category').value;
+      const subtype = document.getElementById('entry-subtype').value || '';
+      const date = document.getElementById('entry-date').value || todayISO();
+      const notes = document.getElementById('entry-notes').value.trim();
+
+      const qty = parseFloat(document.getElementById('calc-qty').value) || 0;
+      const rate = parseFloat(document.getElementById('calc-rate').value) || 0;
+      const unit = document.getElementById('calc-unit').value || '';
+      let calcText = '';
+      if (entryCalcMode !== 'DIRECT' && qty > 0 && rate > 0) {
+        calcText = `${fmtNum(qty)} ${unit} × ${fmtINR(rate)} = ${fmtINR(amount)}`;
+      }
+
+      const txObj = {
+        id: editingTxId || uid('tx'),
+        type: entryType,
+        plotId,
+        category,
+        subtype,
+        calcMode: entryCalcMode,
+        qty,
+        unit,
+        rate,
+        calcText,
+        amount,
+        date,
+        paidBy: entryPaidBy,
+        notes,
+        createdAt: Date.now()
+      };
+
+      if (editingTxId) {
+        const idx = state.transactions.findIndex(t => t.id === editingTxId);
+        if (idx >= 0) state.transactions[idx] = txObj;
+        showToast('એન્ટ્રી સુધારાઈ ✓');
+      } else {
+        state.transactions.push(txObj);
+        clearEntryDraft();
+        showToast('હિસાબમાં ઓટો-સેવ થઈ ગયું ✓');
+      }
+
+      editingTxId = null;
+      saveState();
+      closeEntrySheet();
+      renderCurrentTab();
+    }
+
+    function confirmDeleteTx(id) {
+      openConfirm('એન્ટ્રી કાઢી નાખો?', 'આ હિસાબની એન્ટ્રી કાયમ માટે કાઢી નાખવી છે?', () => {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveState();
+        renderCurrentTab();
+        showToast('એન્ટ્રી કાઢી નાખી');
+      }, 'કાઢી નાખો');
+    }
+
+    /* =====================================================================
+       PLOT EDITOR SHEET (OWN / BHAG / GANTHA)
+       ===================================================================== */
+    function openPlotSheet(id) {
+      editingPlotId = id;
+      const p = id ? getPlot(id) : null;
+      document.getElementById('plot-sheet-title').textContent = p ? '✏️ ખેતર સુધારો' : '➕ નવું ખેતર / ભાગ-ગંથા';
+      document.getElementById('plot-presets').classList.toggle('hidden', !!p);
+
+      document.getElementById('plot-name').value = p ? p.name : '';
+      document.getElementById('plot-vigha').value = p ? (p.vigha || '') : '';
+      document.getElementById('plot-start-date').value = p ? (p.startDate || '2026-12-20') : '2026-12-20';
+      document.getElementById('plot-variety').value = p ? (p.variety || '') : '';
+      document.getElementById('plot-status').value = p ? (p.status || 'ACTIVE') : 'ACTIVE';
+
+      document.getElementById('plot-partner').value = p ? (p.partner || '') : '';
+      document.getElementById('plot-share').value = p ? (p.sharePct ?? 50) : 50;
+      document.getElementById('plot-exp-split').value = p ? (p.expSplit || 'SAME') : 'SAME';
+
+      document.getElementById('plot-gantha-units').value = p ? (p.ganthaUnits || '') : '';
+      document.getElementById('plot-gantha-rate').value = p ? (p.ganthaRate || '') : '';
+      document.getElementById('plot-machine-note').value = p ? (p.machineNote || '') : '';
+      document.getElementById('plot-gantha-partner').value = p && p.type === 'GANTHA' ? (p.partner || '') : '';
+
+      setPlotType(p ? p.type : 'OWN');
+      setGanthaMode(p ? (p.ganthaMode || 'VIGHA') : 'VIGHA');
+      recalcPlotGantha();
+
+      document.getElementById('plot-sheet-backdrop').classList.add('open');
+    }
+
+    function closePlotSheet() {
+      document.getElementById('plot-sheet-backdrop').classList.remove('open');
+    }
+
+    function applyPlotPreset(name, type, gMode) {
+      document.getElementById('plot-name').value = name;
+      setPlotType(type);
+      if (gMode) setGanthaMode(gMode);
+    }
+
+    function setPlotType(t) {
+      plotType = t;
+      ['OWN', 'BHAG', 'GANTHA'].forEach(k => {
+        document.getElementById('ptype-' + k).className = 'seg-btn' + (k === t ? ' active' : '');
+      });
+      document.getElementById('plot-bhag-wrap').classList.toggle('hidden', t !== 'BHAG');
+      document.getElementById('plot-gantha-wrap').classList.toggle('hidden', t !== 'GANTHA');
+    }
+
+    function setQuickShare(pct) {
+      document.getElementById('plot-share').value = pct;
+    }
+
+    function setGanthaMode(mode) {
+      plotGanthaMode = mode;
+      ['VIGHA', 'UNIT', 'FIXED'].forEach(m => {
+        document.getElementById('gm-' + m).className = 'seg-btn' + (m === mode ? ' active' : '');
+      });
+      const qtyLbl = document.getElementById('gm-qty-label');
+      const qtyInp = document.getElementById('plot-gantha-units');
+      const rateLbl = document.getElementById('gm-rate-label');
+      if (mode === 'VIGHA') {
+        qtyLbl.textContent = 'વીઘા (ઉપરના ખાનામાંથી)';
+        qtyInp.disabled = true;
+        rateLbl.textContent = 'વીઘા દીઠ ભાવ (₹)';
+      } else if (mode === 'UNIT') {
+        qtyLbl.textContent = 'ગંઠા (નંગ) / ફેરા / કલાક';
+        qtyInp.disabled = false;
+        rateLbl.textContent = 'એકમ દીઠ ભાવ (₹)';
+      } else {
+        qtyLbl.textContent = 'નંગ (ફિક્સમાં જરૂરી નથી)';
+        qtyInp.disabled = true;
+        rateLbl.textContent = 'કુલ ફિક્સ ઉધડ રકમ (₹)';
+      }
+      recalcPlotGantha();
+    }
+
+    function recalcPlotGantha() {
+      const vigha = parseFloat(document.getElementById('plot-vigha').value) || 0;
+      const units = parseFloat(document.getElementById('plot-gantha-units').value) || 0;
+      const rate = parseFloat(document.getElementById('plot-gantha-rate').value) || 0;
+      let total = 0, text = 'ગણતરી: —';
+      if (plotGanthaMode === 'VIGHA') {
+        document.getElementById('plot-gantha-units').value = vigha || '';
+        total = vigha * rate;
+        text = `ગણતરી (કટર/બેરલ): ${fmtNum(vigha)} વીઘા × ${fmtINR(rate)}`;
+      } else if (plotGanthaMode === 'UNIT') {
+        total = units * rate;
+        text = `ગણતરી (ચારો): ${fmtNum(units)} ગંઠા (નંગ) × ${fmtINR(rate)}`;
+      } else {
+        total = rate;
+        text = `ફિક્સ ઉધડ ગંથા રકમ`;
+      }
+      document.getElementById('plot-gantha-calc-text').textContent = text;
+      document.getElementById('plot-gantha-calc-total').textContent = fmtINR(total);
+    }
+
+    function savePlot() {
+      const name = document.getElementById('plot-name').value.trim();
+      if (!name) { showToast('ખેતરનું નામ લખો.'); return; }
+      const vigha = parseFloat(document.getElementById('plot-vigha').value) || 0;
+      const startDate = document.getElementById('plot-start-date').value || todayISO();
+      const variety = document.getElementById('plot-variety').value.trim();
+      const status = document.getElementById('plot-status').value;
+
+      const obj = {
+        id: editingPlotId || uid('plot'),
+        name,
+        type: plotType,
+        vigha,
+        variety,
+        startDate,
+        status,
+        partner: plotType === 'BHAG'
+          ? document.getElementById('plot-partner').value.trim()
+          : plotType === 'GANTHA'
+            ? document.getElementById('plot-gantha-partner').value.trim()
+            : '',
+        sharePct: plotType === 'BHAG' ? (parseFloat(document.getElementById('plot-share').value) || 50) : 100,
+        expSplit: plotType === 'BHAG' ? document.getElementById('plot-exp-split').value : 'FARMER',
+        ganthaMode: plotGanthaMode,
+        ganthaUnits: plotGanthaMode === 'VIGHA' ? vigha : (parseFloat(document.getElementById('plot-gantha-units').value) || 0),
+        ganthaRate: parseFloat(document.getElementById('plot-gantha-rate').value) || 0,
+        machineNote: document.getElementById('plot-machine-note').value.trim()
+      };
+
+      if (editingPlotId) {
+        const idx = state.plots.findIndex(p => p.id === editingPlotId);
+        if (idx >= 0) state.plots[idx] = obj;
+        showToast('ખેતર સુધારાયું ✓');
+      } else {
+        state.plots.push(obj);
+        if (obj.type !== 'GANTHA') {
+          DEFAULT_STAGE_TEMPLATES.slice(0, 5).forEach(s => {
+            state.stages.push({ id: uid('st'), plotId: obj.id, dayOffset: s.dayOffset, title: s.title, note: s.note, done: false, doneDate: '' });
+          });
+        }
+        showToast('નવું ખેતર ઉમેરાયું ✓');
+      }
+
+      saveState();
+      closePlotSheet();
+      renderCurrentTab();
+    }
+
+    function confirmDeletePlot(id) {
+      if (state.plots.length <= 1) {
+        showToast('ઓછામાં ઓછું ૧ ખેતર રાખવું જરૂરી છે.');
+        return;
+      }
+      const p = getPlot(id);
+      openConfirm('ખેતર કાઢી નાખો?', `"${p ? p.name : ''}" અને તેની સાથેની એન્ટ્રીઓ કાઢી નાખવી છે?`, () => {
+        state.plots = state.plots.filter(x => x.id !== id);
+        state.transactions = state.transactions.filter(x => x.plotId !== id);
+        state.stages = state.stages.filter(x => x.plotId !== id);
+        if (state.ui.selectedPlotId === id) state.ui.selectedPlotId = 'ALL';
+        saveState();
+        renderCurrentTab();
+        showToast('ખેતર કાઢી નાખ્યું');
+      }, 'કાઢી નાખો');
+    }
+
+    /* =====================================================================
+       BOOT
+       ===================================================================== */
+    loadState();
+    initPhotoDB();
+    switchTab(state.ui.activeTab || 'dashboard');
+  </script>
+</body>
+</html>
